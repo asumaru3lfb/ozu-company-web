@@ -923,3 +923,7 @@ ol.steps > li:last-child{border-bottom:0;margin-bottom:0 !important;padding-bott
 /* 不要な注記 */
 .nums-note,.nums-note + .srcl{display:none !important}
 ol.steps > li{padding-left:56px !important;position:relative}ol.steps > li:last-child{padding-left:56px !important}
+/* ワーク＆スタディ：対象の一言と状態の札はなし、「学び」の札の下に余白 */
+.pn > .aph{display:none !important}
+#entry p.grp,#entry p.grp:nth-of-type(n){margin:64px 0 34px !important;display:flex !important}
+#entry p.grp:first-child{margin-top:24px !important}
