@@ -869,3 +869,57 @@ p.legend,p.note:has(+ nav.next),nav.next + p.note,a.tolink,.src,.srcs,p.credit,.
 #todayw{padding-bottom:24px}
 #stories{display:none !important}
 .tnote{margin:20px 0 48px !important}
+
+/* ===== 2026-12-03 第2弾 ===== */
+/* 写真の帯のタイトルを高さの中央に */
+.hero .tt,.page-band .tt{top:50% !important;bottom:auto !important;transform:translateY(-50%)}
+/* ボタンの種類を分ける
+   ・ページ移動・外部リンク：紺の塗り＋右に細い矢印の線
+   ・開いて中を見る（くわしく など）：白地に紺の枠、右に＋／－ */
+.main,.apply,.btn2,a.more,a.read,a.sl,a.sub-lk,.lk a,a.ext,a.tel,a.down,a.tolink,.cbtn a,.main.ghost{background:var(--oc-navy) !important;color:#fff !important;box-shadow:none !important;gap:12px}
+.main::after,.apply::after,.btn2::after,a.more::after,a.read::after,a.sl::after,a.sub-lk::after,.lk a::after,a.ext::after,a.tel::after,a.tolink::after,.cbtn a::after,.main.ghost::after{content:"" !important;display:inline-block !important;width:8px;height:8px;border-top:2.5px solid var(--oc-yellow);border-right:2.5px solid var(--oc-yellow);transform:rotate(45deg);flex:none;margin-left:2px}
+a.down::after{content:"" !important;display:inline-block !important;width:8px;height:8px;border-right:2.5px solid var(--oc-yellow);border-bottom:2.5px solid var(--oc-yellow);transform:rotate(45deg) translateY(-2px)}
+details > summary{background:#fff !important;color:var(--oc-navy) !important;box-shadow:inset 0 0 0 2px var(--oc-navy) !important}
+details > summary::after{color:var(--oc-navy) !important;font-size:18px}
+/* ボタンはなるべく中央に（カードの中・一覧の中は除く） */
+.wrap > :is(.main,.apply,a.more,a.sl,a.tolink),.in > :is(.main,.apply,a.more,a.sl),.pn > :is(.main,.btn2,a.sl),.sp > .apply,.sp > .sub-lk,.part > .main,.formbox > .main,.wrap > details > summary,.fl details > summary{display:flex !important;width:fit-content !important;max-width:100%;margin-left:auto !important;margin-right:auto !important}
+.lk,.btns,.cbtn{justify-content:center !important;align-items:center !important}
+.fl{text-align:center}.fl details .body{text-align:left}
+/* 関わり方ガイド：取り寄せのカードの内側の余白／寄附は2列 */
+.mk > a{background:#fff !important;border-radius:16px !important;overflow:hidden;padding:0 0 22px !important;display:flex !important;flex-direction:column}
+.mk > a > :not(.ph){margin-left:22px !important;margin-right:22px !important}
+.mk > a .ph{margin-bottom:14px}
+.mk > a .go{align-self:flex-start;margin-top:auto !important}
+.grp .in:has(> .sp){display:block}
+@media (min-width:760px){
+  .sh:has(+ .sp) ~ .sp{display:inline-block;vertical-align:top;width:calc(50% - 10px) !important;margin:0 0 16px !important}
+  .sh:has(+ .sp) + .sp{margin-right:16px !important}
+}
+/* ワーク＆スタディ：「学び」の札が崩れないように */
+p.grp,p.grp:nth-of-type(n){padding:8px 22px !important;height:auto !important;min-height:0 !important;width:fit-content !important;display:inline-flex !important;border-radius:999px !important;isolation:auto}
+p.grp::before,p.grp:nth-of-type(n)::before{display:none !important}
+/* ワーク＆スタディ：帯の写真の下に左右の余白、出典は不要、研修の声は不要 */
+.pn > :not(.band):not(.car):not(.carnav){padding-left:24px;padding-right:24px}
+@media (min-width:900px){.pn > :not(.band):not(.car):not(.carnav){padding-left:36px;padding-right:36px}}
+.pn > .nsrc,.voice,.voice + p{display:none !important}
+a.sl[href="#shisatsu"]{display:none !important}
+/* フォームで送る：箱の内側の余白 */
+.formbox{padding:28px 28px 24px !important;border-radius:18px}
+.formbox details[open] .body{padding:8px 8px 0}
+/* つながる制度：目次の内側の余白 */
+body > ul.entry{padding:28px 32px !important}
+ul.entry::before{margin-bottom:14px !important}
+@media (max-width:699px){body > ul.entry{padding:22px 20px !important}}
+/* 泊まる・通う・相談する：1つの箱にまとめる */
+ol.steps{background:#f3f6fb !important;border-radius:18px;padding:26px 28px !important;list-style:none}
+.grp:nth-of-type(even) ol.steps{background:#fff !important}
+ol.steps > li{background:none !important;border-radius:0 !important;padding:0 0 22px !important;margin:0 0 22px !important;border-bottom:1px solid #dbe3ee}
+ol.steps > li:last-child{border-bottom:0;margin-bottom:0 !important;padding-bottom:0 !important}
+/* 補助：行ごとリンク */
+.aid li a.oc-aid{display:flex;justify-content:space-between;gap:16px;color:inherit !important;text-decoration:none !important;width:100%}
+.aid li:has(a.oc-aid){transition:transform .2s}
+.aid li:has(a.oc-aid):hover{transform:translateY(-3px)}
+.aid li a.oc-aid .nm{text-decoration:underline;text-underline-offset:3px}
+/* 不要な注記 */
+.nums-note,.nums-note + .srcl{display:none !important}
+ol.steps > li{padding-left:56px !important;position:relative}ol.steps > li:last-child{padding-left:56px !important}

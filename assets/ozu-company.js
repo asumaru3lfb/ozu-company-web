@@ -99,6 +99,9 @@ ready(function(){
   new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1)arrows(n);else if(n.nodeType===3&&n.parentNode)arrows(n.parentNode)})})}).observe(document.body,{childList:true,subtree:true});
   /* まちびと：OZU STORIES の案内はなし */
   if(page==='machibito'){qa('.mc').forEach(function(b){if(/OZU STORIES/.test(b.textContent))b.remove()});qa('a,div,section').forEach(function(e){if(e.children.length<8&&/^\s*OZU STORIES/.test((e.querySelector('b,h3,h4,p')||{}).textContent||'')&&/紡ぎびと/.test(e.textContent))e.remove()})}
+  /* つながる制度：移り住むときに使える補助は、行ごとに市の補助の一覧へリンク */
+  if(page==='seido'){var al=document.querySelector('a.ext[href*="22872"]');var href=al?al.href:'https://www.city.ozu.ehime.jp/soshiki/chiikishinkou/22872.html';
+    qa('ul.aid > li').forEach(function(li){if(li.querySelector('a'))return;var a=document.createElement('a');a.className='oc-aid';a.href=href;a.target='_blank';a.rel='noopener';while(li.firstChild)a.appendChild(li.firstChild);li.appendChild(a)})}
   /* ボタンは必ず1行に収める（入りきらないときは文字を小さく） */
   function fit(){qa('.main,.apply,.btn2,a.more,a.read,a.sl,a.sub-lk,.lk a,a.ext,a.tel,a.down,a.tolink,.cbtn a,details > summary,.oc-ways .oc-totop').forEach(function(b){
     b.style.fontSize='';var fs=parseFloat(getComputedStyle(b).fontSize),n=0;
