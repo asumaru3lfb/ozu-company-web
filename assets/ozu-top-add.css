@@ -43,3 +43,10 @@
 .ozu-map svg{display:block;width:100%;height:auto;max-width:620px}
 .ozu-map .ozl{font-size:22px;font-weight:900;fill:var(--ink,#111)}
 @media (max-width:560px){.ozu-map .ozl{font-size:28px}}
+
+/* フッターのSNSボタン（2026.12.03） */
+.foot .links,.oc-links{display:flex;flex-wrap:wrap;gap:12px!important}
+a.oc-sn{display:inline-flex!important;align-items:center;gap:10px;padding:8px 18px 8px 8px;background:#fff;color:#004896!important;border-radius:999px;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,.15);transition:transform .2s}
+a.oc-sn:hover{transform:translateY(-3px)}
+a.oc-sn .sn-ic{width:34px;height:34px;flex:none;display:block}
+@media (max-width:560px){a.oc-sn{font-size:14px;padding:6px 14px 6px 6px}a.oc-sn .sn-ic{width:30px;height:30px}}
