@@ -846,3 +846,26 @@ p.grp{width:fit-content !important;line-height:1.4 !important;border-radius:999p
 @media (max-width:899px){body > ul.entry{width:auto !important;margin:32px 20px 8px !important}}
 .grp :is(dl,table) :is(dd,td,span),.grp .tbl *,.grp .def *{color:#111827 !important}
 .grp :is(dt,th){color:var(--oc-navy) !important}
+
+/* ===== 2026-12-03 修正 ===== */
+/* 写真の帯の高さを2倍に */
+.hero,.page-band{height:640px !important}
+@media (min-width:900px){.hero,.page-band{height:1120px !important;max-height:calc(100vh - 92px) !important;min-height:640px !important}}
+/* 矢印ボタン：記号はCSSで描く。進めないほうは隠す */
+.oc-arw{font-size:0 !important}
+.oc-arw::before{content:"";width:12px;height:12px;border-top:3px solid #fff;border-right:3px solid #fff;display:block}
+.oc-arw.next::before{transform:translateX(-2px) rotate(45deg)}
+.oc-arw.prev::before{transform:translateX(2px) rotate(-135deg)}
+.oc-arw[disabled]{opacity:0 !important;pointer-events:none}
+/* 毎月・毎週の催し：日付は黄色の札、場所はボタン */
+.card .nx:not(:empty){display:inline-flex !important;background:var(--oc-yellow) !important;color:#111827 !important;border-radius:8px !important;padding:4px 12px !important;font-weight:900 !important;font-size:14px !important;margin:6px 0 8px !important;white-space:nowrap}
+/* くわしく読む：閉じているときは枠なし */
+details:not([open]){background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important}
+details[open]{background:#fff;border-radius:16px;padding:0 0 18px}
+/* 不要なもの */
+p.legend,p.note:has(+ nav.next),nav.next + p.note,a.tolink,.src,.srcs,p.credit,.wrap > .src{display:none !important}
+/* まちびと：きょう開いている店のあとの余白 */
+#todayw .note,#todayw p:last-child{margin-top:20px !important}
+#todayw{padding-bottom:24px}
+#stories{display:none !important}
+.tnote{margin:20px 0 48px !important}
