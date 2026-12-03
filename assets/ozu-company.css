@@ -934,3 +934,6 @@ a.oc-sn{display:inline-flex!important;align-items:center;gap:10px;padding:8px 18
 a.oc-sn:hover{transform:translateY(-3px)}
 a.oc-sn .sn-ic{width:34px;height:34px;flex:none;display:block}
 @media (max-width:560px){a.oc-sn{font-size:14px;padding:6px 14px 6px 6px}a.oc-sn .sn-ic{width:30px;height:30px}}
+
+a.oc-sn{flex-direction:row!important}
+a.oc-sn svg.sn-ic{width:34px!important;height:34px!important;max-width:none!important}

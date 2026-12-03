@@ -59,7 +59,7 @@ ready(function(){
   if(nav){
     nav.innerHTML='<a href="'+TOPURL+'#about"><img src="../assets/hd-about.png" alt="">大洲カンパニーとは</a><a href="'+TOPURL+'#can"><img src="../assets/hd-can.png" alt="">できること</a><a href="'+TOPURL+'#p555"><img src="../assets/hd-project.png" alt="">プロジェクト</a>';
   }
-  if(ocr&&!ocr.querySelector('.oc-ct')){var ct=document.createElement('a');ct.className='oc-ct';ct.href=TOPURL+'#contact';ct.textContent='お問い合わせ';ocr.insertBefore(ct,ocr.firstChild)}
+  if(ocr&&!ocr.querySelector('.oc-ct')){var ct=document.createElement('a');ct.className='oc-ct';ct.href='https://docs.google.com/forms/d/e/1FAIpQLSdtpcD2AVIDRpnaTf-ipNMQFQNbYWm8xONBHPD3l1qbrl_pMA/viewform?usp=dialog';ct.target='_blank';ct.rel='noopener';ct.textContent='お問い合わせ';ocr.insertBefore(ct,ocr.firstChild)}
   document.querySelectorAll('.oc-mnav a').forEach(function(a){if(a.textContent.trim()==='OZU 555 PROJECT')a.textContent='プロジェクト'});
   /* 重なっているページ内リンクを減らす（削除したものは「6ページ_削除したリンク.md」に記録） */
   var page=(location.pathname.match(/\/(discover|machibito|guide|work|data|seido)\//)||[])[1];
