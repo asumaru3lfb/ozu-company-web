@@ -3,7 +3,7 @@
 .ozu2 .in{padding-block:72px 88px;display:grid;gap:28px}
 .ozu2 .lab .en,.rel2 .lab .en{color:#9ca3af}
 .ozu2 .lab .ja{color:var(--ink);font-size:clamp(24px,2.6vw,32px);font-weight:900}
-.ozu-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:48px;align-items:center}
+.ozu-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center}
 .ozu-maps{display:grid;grid-template-columns:1fr 18px 1fr 18px 1fr;align-items:stretch;gap:6px}
 .ozu-maps figure{margin:0;display:flex;flex-direction:column;justify-content:space-between;background:#fff;border-radius:14px;padding:12px 10px 8px;box-shadow:0 1px 0 #dbe5f1}
 .ozu-maps svg{display:block;width:100%;height:auto;margin-block:auto}
@@ -39,3 +39,7 @@
   .ozu-maps .pin{display:none}
   .rel-list{grid-template-columns:1fr}
 }
+
+.ozu-map svg{display:block;width:100%;height:auto;max-width:620px}
+.ozu-map .ozl{font-size:22px;font-weight:900;fill:var(--ink,#111)}
+@media (max-width:560px){.ozu-map .ozl{font-size:28px}}
