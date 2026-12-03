@@ -1,0 +1,41 @@
+/* TOP：大洲ってどんなまち？／関連リンク（2026.12.03 追加） */
+.ozu2{background:#f3f7fc}
+.ozu2 .in{padding-block:72px 88px;display:grid;gap:28px}
+.ozu2 .lab .en,.rel2 .lab .en{color:#9ca3af}
+.ozu2 .lab .ja{color:var(--ink);font-size:clamp(24px,2.6vw,32px);font-weight:900}
+.ozu-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:48px;align-items:center}
+.ozu-maps{display:grid;grid-template-columns:1fr 18px 1fr 18px 1fr;align-items:stretch;gap:6px}
+.ozu-maps figure{margin:0;display:flex;flex-direction:column;justify-content:space-between;background:#fff;border-radius:14px;padding:12px 10px 8px;box-shadow:0 1px 0 #dbe5f1}
+.ozu-maps svg{display:block;width:100%;height:auto;margin-block:auto}
+.ozu-maps figcaption{text-align:center;font-weight:700;color:#004896;font-size:14px;margin-top:4px}
+.ozu-maps .land{fill:#d5e0ec;stroke:#d5e0ec;stroke-width:.8;stroke-linejoin:round}
+.ozu-maps .hi{fill:#004896;stroke:#004896;stroke-width:.8;stroke-linejoin:round}
+.ozu-maps .ring{fill:none;stroke:#ffc91f;stroke-width:3}
+.ozu-maps .dot{fill:#ffc91f;stroke:#fff;stroke-width:2}
+.ozu-maps .pin{font-size:19px;font-weight:700;fill:#fff;paint-order:stroke;stroke:#004896;stroke-width:3px}
+.ozu-ar{align-self:center;width:0;height:0;border-left:11px solid #ffc91f;border-top:8px solid transparent;border-bottom:8px solid transparent;justify-self:center}
+.ozu-txt h3{font-size:clamp(20px,2.2vw,26px);font-weight:900;color:var(--ink);margin:0 0 14px;line-height:1.5}
+.ozu-txt p{font-size:15px;line-height:2;color:var(--ink);margin:0 0 12px}
+.ozu-facts{margin:18px 0 0;border-top:1px solid #cfdbe8}
+.ozu-facts div{display:grid;grid-template-columns:6.5em 1fr;padding:9px 0;border-bottom:1px solid #cfdbe8;font-size:14.5px}
+.ozu-facts dt{font-weight:700;color:#004896}
+.ozu-facts dd{margin:0;color:var(--ink)}
+.rel2{background:#fff;border-top:1px solid #e5ecf3}
+.rel2 .in{padding-block:56px 64px;display:grid;gap:22px}
+.rel2 .lab .ja{color:var(--ink);font-size:clamp(20px,2.2vw,26px);font-weight:900}
+.rel-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rel-list a{display:grid;gap:4px;align-content:start;height:100%;box-sizing:border-box;padding:16px 18px;border:1.5px solid #004896;border-radius:12px;color:#004896;text-decoration:none;background:#fff;transition:background .2s}
+.rel-list a:hover{background:#eef4fb}
+.rel-list b{font-size:15px}
+.rel-list span{font-size:12.5px;color:#4b5563}
+#ozu,#links{scroll-margin-top:96px}
+@media (max-width:900px){.ozu-grid{grid-template-columns:1fr;gap:28px}}
+@media (max-width:560px){
+  .ozu2 .in,.rel2 .in{padding-inline:20px}
+  .ozu-maps{grid-template-columns:1fr 14px 1fr 14px 1fr;gap:3px}
+  .ozu-maps figure{padding:6px 4px 4px;border-radius:10px}
+  .ozu-maps figcaption{font-size:12px}
+  .ozu-ar{align-self:center;border-left-width:8px;border-top-width:6px;border-bottom-width:6px}
+  .ozu-maps .pin{display:none}
+  .rel-list{grid-template-columns:1fr}
+}
