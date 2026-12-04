@@ -5,8 +5,8 @@
  * URLは1つのまま（…/exec）。ガイドは ?view=guide、まちびとは ?view=machibito で読みます。
  *
  * 足し方
- *  1. ②まちびと名鑑.xlsx を共有ドライブに上げ、「Googleスプレッドシートとして保存」する
- *  2. そのスプレッドシートのURLの /d/ と /edit の間の文字列を、下の MEIKAN_ID に入れる
+ *  1. 台帳は「OZU 555 PROJECT_②まちびと名鑑」（Googleスプレッドシート）。IDは下に設定済み
+ *  2. （台帳を替えるときだけ）URLの /d/ と /edit の間の文字列を MEIKAN_ID に入れる
  *  3. Code.gs の一番下に、このファイルの中身をそのまま貼る
  *  4. 既存の doGet(e) の最初の行（guide の行の下）に、次の1行を足す
  *       if (e && e.parameter && e.parameter.view === 'machibito') return machibitoFeed_();
@@ -20,7 +20,7 @@
  *  - 「本人に確かめた日」「情報を確かめた日」「写真の出どころ」以外の内部メモ列は外に出さない
  *  - 読むだけ（台帳には書き込まない）
  */
-var MEIKAN_ID = '';            // ← ②まちびと名鑑（Googleスプレッドシート）のID
+var MEIKAN_ID = '1chc3sZfuEZ7ElHC11i8ckdLy3QOBlJO8BXLZzhU6u-0'; // OZU 555 PROJECT_②まちびと名鑑
 var MEIKAN_TAB = 'まちびと名鑑';
 
 function machibitoFeed_() {
