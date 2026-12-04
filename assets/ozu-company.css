@@ -937,3 +937,13 @@ a.oc-sn .sn-ic{width:34px;height:34px;flex:none;display:block}
 
 a.oc-sn{flex-direction:row!important}
 a.oc-sn svg.sn-ic{width:34px!important;height:34px!important;max-width:none!important}
+
+/* まちびとファイル：地域で絞り込む（台帳から自動で出すとき） */
+.mb-area{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 22px}
+.mb-area-h{font-weight:800;color:#004896;font-size:14px;margin-right:4px;scroll-margin-top:96px}
+.mb-area button{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:6px 16px;border-radius:999px;border:1.5px solid #004896;background:#fff;color:#004896;cursor:pointer}
+.mb-area button[aria-pressed="true"]{background:#004896;color:#fff}
+.mb-area button:focus-visible{outline:3px solid #ffc91f;outline-offset:2px}
+.mc .mb-ar{font-size:12px;color:#5f6e71;margin:2px 0 0}
+.mb-sec.mb-empty{display:none}
+@media (max-width:560px){.mb-area{gap:6px}.mb-area button{font-size:13px;padding:5px 12px}}

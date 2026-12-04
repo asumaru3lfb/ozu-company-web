@@ -1,9 +1,13 @@
 /* 大洲カンパニー 6ページの共通の動き（矢印スライド・カレンダーのポップアップ・ホバー・文言） */
 (function(){
 function ready(f){document.readyState!=='loading'?f():document.addEventListener('DOMContentLoaded',f)}
-/* 台帳の「関わり方ガイドへの掲載」にチェックが入った行を、関わり方ガイドに自動で載せる。
-   tools/guide-feed.gs をウェブアプリとして公開し、そのURLを下に入れる（空のあいだは何もしない） */
-var GUIDE_FEED_URL='';
+/* 台帳から自動で載せる。台帳の Code.gs（ウェブアプリ）のURL（…/exec）を FEED_URL に入れる。
+   空のあいだは何もしない（HTMLに書いてある今の内容が出る）。
+   ?view=guide     … 関わり方ガイド（tools/guide-feed.gs）
+   ?view=machibito … まちびとファイル（tools/machibito-feed.gs） */
+var FEED_URL='';
+function feedUrl(view){return FEED_URL+(FEED_URL.indexOf('?')<0?'?':'&')+'view='+view}
+var GUIDE_FEED_URL=FEED_URL?feedUrl('guide'):'';
 function guideFeed(){
   if(!GUIDE_FEED_URL||!/\/guide\//.test(location.pathname))return;
   var esc=function(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML};
@@ -32,6 +36,119 @@ function guideFeed(){
       }
     });
   }).catch(function(){});
+}
+/* まちびとファイル：②まちびと名鑑で「載せてよい」に○がある人を、5つのセクション＋地域の絞り込みで出す */
+var MB_SEC={
+  '店や宿を営む人':{id:'g-shop',sub:'町家の店・宿・カフェ',lead:'町家を直して開いた店と宿。多くは、この10年で城下町に入ってきた人たちです。',idx:'店や宿'},
+  'ものをつくる人':{id:'g-maker',sub:'菓子・酒・ビール・木工・農業・養蚕',lead:'大洲の素材で、ものをつくっている人たち。',idx:'つくる'},
+  '行事・文化を受け継ぐ人':{id:'g-culture',sub:'鵜飼・鉄砲隊・神楽・まち歩きの案内',lead:'鵜飼、鉄砲隊、神楽。季節の行事を受け継いでいる人たち。',idx:'行事'},
+  'まちを動かす人':{id:'g-maker2',sub:'空き家の再生・地域の会・行政・発信',lead:'空き家を直し、地域の会をつくり、まちの外へ伝えている人たち。',idx:'まち'},
+  '大洲で新しく始めた人':{id:'g-new',sub:'移住・Uターン・協力隊・起業',lead:'大洲に来て、または戻ってきて、何かを始めた人たち。大洲で何か始めたい人が、いちばん話を聞きたい相手です。',idx:'始めた'}
+};
+var MB_AREAS=['城下町（肱南）','大洲地区（城下町の外）','長浜（海）','肱川・河辺（山）','そのほかの市内'];
+var PIN='<svg class="pin" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.6 4.6 0 0 0-4.6 4.6c0 3.4 4.6 8.4 4.6 8.4s4.6-5 4.6-8.4A4.6 4.6 0 0 0 8 1.5zm0 6.3a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4z"/></svg>';
+function machibitoFeed(){
+  var url=(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('feedtest'))||(FEED_URL?feedUrl('machibito'):'');/* feedtest はローカル確認用 */
+  if(!url||!/\/machibito\//.test(location.pathname))return;
+  fetch(url,{cache:'no-store'}).then(function(r){return r.json()}).then(function(data){
+    var ps=(data&&data.people)||[];if(!ps.length)return;
+    renderMachibito(ps);
+  }).catch(function(){});
+}
+function renderMachibito(ps){
+  ps=ps.filter(function(p){return !/OZU STORIES/.test(p.role+p.name)});/* OZU STORIES の案内は出さない */
+  var esc=function(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML};
+  var img=function(u){var m=String(u||'').match(/^https:\/\/ozu555-linesite\.[^/]+\/_s\/[^/]+\/(pages\/.+)$/);return m?'../'+m[1]:u};
+  var who=function(p){return p.name?p.name+'さん':p.role};
+  var meet=document.getElementById('meet');if(!meet)return;
+  var meetBand=meet.closest('.oc-band')||meet;
+  var parent=meetBand.parentNode;
+  /* 今の人の節（1〜5）を外す */
+  [].slice.call(document.querySelectorAll('.rowh[id^="g-"]')).forEach(function(h){
+    var band=h.closest('.oc-band');
+    if(band&&band!==meetBand){band.remove();return}
+    var n=h.nextElementSibling;while(n&&!n.matches('.rowh,.sec,#todayw')){var x=n.nextElementSibling;n.remove();n=x}h.remove();
+  });
+  /* 地域の絞り込み */
+  var areas=MB_AREAS.filter(function(a){return ps.some(function(p){return p.area===a})});
+  var bar=document.createElement('div');bar.className='mb-area';bar.setAttribute('role','group');bar.setAttribute('aria-label','地域で絞り込む');
+  bar.innerHTML='<span class="mb-area-h" id="g-area">地域で絞り込む</span>'+['すべて'].concat(areas).map(function(a,i){return '<button type="button" aria-pressed="'+(i?'false':'true')+'" data-area="'+(i?esc(a):'')+'">'+esc(a)+'</button>'}).join('');
+  /* セクションごとに */
+  var bands=[],k=0;
+  Object.keys(MB_SEC).forEach(function(sec){
+    var list=ps.filter(function(p){return p.section===sec});if(!list.length)return;
+    var m=MB_SEC[sec];k++;
+    var band=document.createElement('section');band.className='oc-band mb-sec'+((k%2)?' alt':'');band.dataset.sec=sec;
+    var cards=list.map(function(p){
+      var ph=img(p.photo);
+      return '<button class="mc" type="button" data-id="'+esc(p.id)+'" data-area="'+esc(p.area)+'"><div class="ph">'+(ph?'<img src="'+esc(ph)+'" alt="" loading="lazy">'+(p.photoIsShop?'<span class="pl">お店</span>':''):'<span class="nb">'+esc(p.name||p.role)+'</span>')+'</div>'+
+        (p.tag?'<span class="tag u">'+esc(p.tag)+'</span>':'')+
+        (p.name?'<p class="n">'+esc(p.name)+'<small>さん</small></p><p class="r">'+esc(p.role)+'</p>':'<p class="n">'+esc(p.role)+'</p>')+
+        '<p class="mb-ar">'+esc(p.area)+'</p>'+(p.line?'<p class="ln">'+esc(p.line)+'</p>':'')+'<p class="o">'+(p.long?'話を読む':'')+'</p></button>';
+    }).join('');
+    band.innerHTML='<div class="rowh" id="'+m.id+'"><h3><span class="no">'+k+'</span>'+esc(sec)+'</h3><span class="mb-n">'+list.length+'組</span></div><p class="rowl">'+esc(m.lead)+'</p><div class="car">'+cards+'</div>';
+    bands.push(band);
+  });
+  var first=bands[0];
+  bands.forEach(function(b){parent.insertBefore(b,meetBand)});
+  if(first)first.insertBefore(bar,first.firstChild);
+  /* 上のメニューと「このページの中」 */
+  var jump=document.getElementById('jump');
+  if(jump)jump.innerHTML=Object.keys(MB_SEC).filter(function(s){return ps.some(function(p){return p.section===s})}).map(function(s){
+    var p=ps.filter(function(q){return q.section===s&&q.photo})[0];
+    return '<li><a href="#'+MB_SEC[s].id+'">'+(p?'<img src="'+esc(img(p.photo))+'" alt="">':'')+'<span><b>'+esc(s)+'</b><small>'+esc(MB_SEC[s].sub)+'</small></span><i>↓</i></a></li>'}).join('');
+  var pidx=document.getElementById('pidx');
+  if(pidx){var nn=0;pidx.innerHTML=bands.map(function(b){var m=MB_SEC[b.dataset.sec];return '<a href="#'+m.id+'"><i>'+(++nn)+'</i>'+esc(m.idx)+'</a>'}).join('')+'<a href="#meet">会う</a>'}
+  /* 話のシート（openP で開く。他のページからの #p1 などもそのまま使える） */
+  ps.forEach(function(p){
+    var old=document.getElementById(p.id);if(old&&old.classList.contains('sheet'))old.remove();
+    var s=document.createElement('div');s.className='sheet';s.id=p.id;s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.setAttribute('aria-label',who(p));
+    var body=(p.long||p.intro||'').split(/\n\s*\n/).filter(String).map(function(t){return '<p class="s">'+esc(t)+'</p>'}).join('');
+    s.innerHTML='<div class="bar"><span>まちびとファイル'+(p.photoIsShop?'　写真はお店':'')+'</span><button class="x" type="button" onclick="closeP()">閉じる ×</button></div>'+
+      (p.photo?'<img src="'+esc(img(p.photo))+'" alt="'+esc(who(p))+'">':'')+'<div class="in">'+(p.name?'<p class="r">'+esc(p.role)+'</p><h2>'+esc(who(p))+'</h2>':'<h2>'+esc(p.role)+'</h2>')+
+      (p.quote?'<p class="c">「'+esc(p.quote)+'」</p>':'')+body+
+      (p.place?'<p class="w">'+PIN+'会える場所：'+esc(p.place)+'</p>':'')+
+      (p.hours?'<p class="hrs"><b>営業日・営業時間</b>'+esc(p.hours).replace(/\n/g,'<br>')+'</p>':'')+
+      (p.url?'<p class="from"><a href="'+esc(p.url)+'" target="_blank" rel="noopener">紹介記事を読む</a></p>':'')+
+      (p.credit?'<p class="from">写真：'+esc(p.credit)+'</p>':'')+
+      '<button class="back" type="button" onclick="closeP()">一覧に戻る</button></div>';
+    document.body.appendChild(s);
+  });
+  document.addEventListener('click',function(e){var c=e.target.closest('.mb-sec .mc,#today .mc[data-id]');if(c&&window.openP)openP(c.dataset.id)});
+  /* きょう開いている店：営業時間か定休日がある人から作る */
+  var tb=document.getElementById('today'),tw=document.getElementById('todayw');
+  if(tb&&tw){
+    var t=new Date(),W='日月火水木金土'[t.getDay()];
+    var open=ps.filter(function(p){return (p.hours||p.closed.length)&&p.closed.indexOf(W)<0});
+    tb.innerHTML=open.map(function(p){var ph=img(p.photo);return '<button class="mc" type="button" data-id="'+esc(p.id)+'"><div class="ph">'+(ph?'<img src="'+esc(ph)+'" alt="" loading="lazy">':'')+'</div><p class="n">'+esc(p.name?p.role:p.role)+'</p><p class="r">'+esc(p.place)+'</p><p class="o">'+(p.hours?'きょう '+esc(p.hours.split('\n')[0]):'')+'</p></button>'}).join('');
+    var tn=document.getElementById('todayn');if(tn)tn.textContent=open.length+'軒';
+    tw.style.display=open.length?'':'none';
+  }
+  /* 絞り込みの動き */
+  bar.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;var a=b.dataset.area;
+    bar.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+    bands.forEach(function(band){var n=0;band.querySelectorAll('.mc').forEach(function(c){var on=!a||c.dataset.area===a;c.style.display=on?'':'none';if(on)n++});
+      band.querySelector('.mb-n').textContent=n+'組';band.classList.toggle('mb-empty',!n)});
+    document.querySelectorAll('.car').forEach(function(r){r.scrollLeft=0;r.dispatchEvent(new Event('scroll'))});
+  });
+  bands.forEach(function(b){b.querySelectorAll('.car').forEach(ocCar)});
+  if(tb&&!tb.closest('.oc-car'))ocCar(tb);
+  /* 他のページから #g-shop や #p1 で来たとき */
+  var id=location.hash.slice(1),el=id&&document.getElementById(id);
+  if(el){if(el.classList.contains('sheet')&&window.openP)openP(id);else el.scrollIntoView({block:'start'})}
+}
+/* 横に動くカードに左右の矢印（PCだけ表示） */
+function ocCar(r){
+  if(r.closest('.oc-car'))return;
+  var box=document.createElement('div');box.className='oc-car';r.parentNode.insertBefore(box,r);box.appendChild(r);
+  function mk(c,t,l){var b=document.createElement('button');b.type='button';b.className='oc-arw '+c;b.textContent=t;b.setAttribute('aria-label',l);box.appendChild(b);return b}
+  var p=mk('prev','＜','前のカードへ'),x=mk('next','＞','次のカードへ');
+  function step(){return Math.max(240,r.clientWidth*0.8)}
+  p.onclick=function(){r.scrollBy({left:-step(),behavior:'smooth'})};
+  x.onclick=function(){r.scrollBy({left:step(),behavior:'smooth'})};
+  function upd(){p.disabled=r.scrollLeft<8;x.disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-8}
+  r.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);setTimeout(upd,400);upd();
 }
 ready(function(){
   guideFeed();
@@ -120,16 +237,8 @@ ready(function(){
     if(d!=='inline'&&a.offsetWidth>140&&a.offsetHeight>56)a.classList.add('oc-box');
   });
   /* 横に動くカードに左右の矢印（PCだけ表示） */
-  document.querySelectorAll('.rail,.mcar,.car').forEach(function(r){
-    var box=document.createElement('div');box.className='oc-car';r.parentNode.insertBefore(box,r);box.appendChild(r);
-    function mk(c,t,l){var b=document.createElement('button');b.type='button';b.className='oc-arw '+c;b.textContent=t;b.setAttribute('aria-label',l);box.appendChild(b);return b}
-    var p=mk('prev','＜','前のカードへ'),x=mk('next','＞','次のカードへ');
-    function step(){return Math.max(240,r.clientWidth*0.8)}
-    p.onclick=function(){r.scrollBy({left:-step(),behavior:'smooth'})};
-    x.onclick=function(){r.scrollBy({left:step(),behavior:'smooth'})};
-    function upd(){p.disabled=r.scrollLeft<8;x.disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-8}
-    r.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);setTimeout(upd,400);upd();
-  });
+  document.querySelectorAll('.rail,.mcar,.car').forEach(ocCar);
+  machibitoFeed();
   /* ディスカバー：カレンダーと行事を横並びの箱に入れ、日付はポップアップで見せる */
   var cal=document.querySelector('.cal'),soon=document.getElementById('tdySoon');
   if(cal&&soon){
