@@ -48,7 +48,7 @@ var MB_SEC={
 var MB_AREAS=['城下町（肱南）','大洲地区（城下町の外）','長浜（海）','肱川・河辺（山）','そのほかの市内'];
 var PIN='<svg class="pin" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.6 4.6 0 0 0-4.6 4.6c0 3.4 4.6 8.4 4.6 8.4s4.6-5 4.6-8.4A4.6 4.6 0 0 0 8 1.5zm0 6.3a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4z"/></svg>';
 function machibitoFeed(){
-  var url=(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('feedtest'))||(FEED_URL?feedUrl('machibito'):'');/* feedtest はローカル確認用 */
+  var url=(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('feedtest'))||(FEED_URL?feedUrl('machibito'):'people.json');/* FEED_URL が空のあいだは、台帳から書き出した machibito/people.json を読む *//* feedtest はローカル確認用 */
   if(!url||!/\/machibito\//.test(location.pathname))return;
   fetch(url,{cache:'no-store'}).then(function(r){return r.json()}).then(function(data){
     var ps=(data&&data.people)||[];if(!ps.length)return;
