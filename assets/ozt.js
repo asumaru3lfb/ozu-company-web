@@ -9,9 +9,10 @@
     prod:'https://ozu555-line.kita-management.workers.dev/f/',
     stg:'https://ozu555-line-staging.kita-management.workers.dev/f/'
   };
-  /* 今のフォームURL → 中継の名前 */
+  /* 今のフォームURL（? と # より前）→ 中継の名前 */
   var FORMS={
-    'https://forms.gle/doNvuMsXBFiUQsbc7':'shigoto' /* 仕事の相談 */
+    'https://forms.gle/doNvuMsXBFiUQsbc7':'shigoto', /* 仕事の相談 */
+    'https://docs.google.com/forms/d/e/1FAIpQLSdtpcD2AVIDRpnaTf-ipNMQFQNbYWm8xONBHPD3l1qbrl_pMA/viewform':'otoiawase' /* お問い合わせ */
   };
   var tok=null,env=null;
   try{
@@ -31,11 +32,13 @@
   }catch(x){}
   if(!tok||!/^[0-9a-f]{32}$/.test(tok))return;
   var base=env==='stg'?RELAY.stg:RELAY.prod;
-  function wire(){
-    [].forEach.call(document.querySelectorAll('a[href]'),function(a){
-      var name=FORMS[a.getAttribute('href').split('#')[0]];
-      if(name)a.setAttribute('href',base+name+'?t='+tok);
-    });
+  function fix(a){
+    var name=FORMS[(a.getAttribute('href')||'').split(/[?#]/)[0]];
+    if(name)a.setAttribute('href',base+name+'?t='+tok);
   }
+  function wire(){[].forEach.call(document.querySelectorAll('a[href]'),fix)}
+  /* あとからJSで足されるリンク（上のメニューの「お問い合わせ」など）にも効くよう、押した瞬間にも差し替える */
+  document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[href]');if(a)fix(a)},true);
   document.readyState!=='loading'?wire():document.addEventListener('DOMContentLoaded',wire);
+  window.addEventListener('load',wire);
 })();
