@@ -947,3 +947,19 @@ a.oc-sn svg.sn-ic{width:34px!important;height:34px!important;max-width:none!impo
 .mc .mb-ar{font-size:12px;color:#5f6e71;margin:2px 0 0}
 .mb-sec.mb-empty{display:none}
 @media (max-width:560px){.mb-area{gap:6px}.mb-area button{font-size:13px;padding:5px 12px}}
+
+/* 2026-12-09 番号の丸を見出しの帯の中に収める（はみ出して崩れて見えるため） */
+.sec:not(:has(+ .tl)):not(:has(.es)):has(h2 i, h2 .no),.sh:has(h3 i),.rowh:has(.no){padding-left:20px !important}
+.sec:has(h2 i, h2 .no) h2,.sh:has(h3 i) h3,.rowh:has(.no) h3{display:flex !important;align-items:center;gap:12px}
+.sec h2 i,.sh h3 i,.rowh h3 .no,.sec h2 .no{position:static !important;flex:none;width:42px !important;height:42px !important;font-size:20px !important;border:0 !important}
+@media (min-width:900px){.sec h2 i,.sh h3 i,.rowh h3 .no,.sec h2 .no{width:48px !important;height:48px !important;font-size:22px !important}}
+.oc-band:not(#oc) .sec:has(h2 i, h2 .no) h2,.oc-band:not(#oc) .sh:has(h3 i) h3,.oc-band:not(#oc) .rowh:has(.no) h3,.wrap:not(#oc) .sec:has(h2 i, h2 .no) h2,.wrap:not(#oc) .rowh:has(.no) h3{display:flex !important;align-items:center !important;gap:12px}
+.oc-band:not(#oc) h2 > i,.oc-band:not(#oc) h3 > i,.oc-band:not(#oc) h2 > .no,.oc-band:not(#oc) h3 > .no{position:static !important;display:inline-flex !important;flex:none;margin:0 !important}
+/* つながる制度：補助の行は箱全体でホバー／そのほかの手続きのボタンをそろえる */
+ul.aid > li:has(> a.oc-aid){padding:0 !important;display:block !important}
+ul.aid > li > a.oc-aid{display:grid !important;grid-template-columns:1fr auto;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:16px 18px;color:inherit;text-decoration:none;border-radius:inherit}
+#soudan ul.lk{display:grid !important;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;padding:0;margin-left:0;margin-right:0}
+#soudan ul.lk > li{margin:0 !important;width:auto !important}
+#soudan ul.lk > li > a{display:flex !important;width:100% !important;height:100%;box-sizing:border-box;margin:0 !important}
+#soudan .ask a.main{display:flex !important;width:100% !important;box-sizing:border-box;justify-content:center}
+.pn a.main.ghost,.pn a.main.ghost small{color:#fff !important}

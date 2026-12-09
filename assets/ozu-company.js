@@ -42,8 +42,7 @@ var MB_SEC={
   '店や宿を営む人':{id:'g-shop',sub:'町家の店・宿・カフェ',lead:'町家を直して開いた店と宿。多くは、この10年で城下町に入ってきた人たちです。',idx:'店や宿'},
   'ものをつくる人':{id:'g-maker',sub:'菓子・酒・ビール・木工・農業・養蚕',lead:'大洲の素材で、ものをつくっている人たち。',idx:'つくる'},
   '行事・文化を受け継ぐ人':{id:'g-culture',sub:'鵜飼・鉄砲隊・神楽・まち歩きの案内',lead:'鵜飼、鉄砲隊、神楽。季節の行事を受け継いでいる人たち。',idx:'行事'},
-  'まちを動かす人':{id:'g-maker2',sub:'空き家の再生・地域の会・行政・発信',lead:'空き家を直し、地域の会をつくり、まちの外へ伝えている人たち。',idx:'まち'},
-  '大洲で新しく始めた人':{id:'g-new',sub:'移住・Uターン・協力隊・起業',lead:'大洲に来て、または戻ってきて、何かを始めた人たち。大洲で何か始めたい人が、いちばん話を聞きたい相手です。',idx:'始めた'}
+  'まちを動かす人':{id:'g-maker2',sub:'空き家の再生・地域の会・行政・発信',lead:'空き家を直し、地域の会をつくり、まちの外へ伝えている人たち。',idx:'まち'}
 };
 var MB_AREAS=['城下町（肱南）','大洲地区（城下町の外）','長浜（海）','肱川・河辺（山）','そのほかの市内'];
 var PIN='<svg class="pin" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.6 4.6 0 0 0-4.6 4.6c0 3.4 4.6 8.4 4.6 8.4s4.6-5 4.6-8.4A4.6 4.6 0 0 0 8 1.5zm0 6.3a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4z"/></svg>';
@@ -70,7 +69,7 @@ function renderMachibito(ps){
   var esc=function(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML};
   var img=function(u){var m=String(u||'').match(/^https:\/\/ozu555-linesite\.[^/]+\/_s\/[^/]+\/(pages\/.+)$/);return m?'../'+m[1]:u};
   var who=function(p){return p.name?p.name+'さん':p.role};
-  var meet=document.getElementById('meet');if(!meet)return;
+  var meet=document.querySelector('.wrap > .next')||document.querySelector('.next');if(!meet)return;
   var meetBand=meet.closest('.oc-band')||meet;
   var parent=meetBand.parentNode;
   /* 今の人の節（1〜5）を外す */
@@ -79,10 +78,6 @@ function renderMachibito(ps){
     if(band&&band!==meetBand){band.remove();return}
     var n=h.nextElementSibling;while(n&&!n.matches('.rowh,.sec,#todayw')){var x=n.nextElementSibling;n.remove();n=x}h.remove();
   });
-  /* 地域の絞り込み */
-  var areas=MB_AREAS.filter(function(a){return ps.some(function(p){return p.area===a})});
-  var bar=document.createElement('div');bar.className='mb-area';bar.setAttribute('role','group');bar.setAttribute('aria-label','地域で絞り込む');
-  bar.innerHTML='<span class="mb-area-h" id="g-area">地域で絞り込む</span>'+['すべて'].concat(areas).map(function(a,i){return '<button type="button" aria-pressed="'+(i?'false':'true')+'" data-area="'+(i?esc(a):'')+'">'+esc(a)+'</button>'}).join('');
   /* セクションごとに */
   var bands=[],k=0;
   Object.keys(MB_SEC).forEach(function(sec){
@@ -94,21 +89,20 @@ function renderMachibito(ps){
       return '<button class="mc" type="button" data-id="'+esc(p.id)+'" data-area="'+esc(p.area)+'"><div class="ph">'+(ph?'<img src="'+esc(ph)+'" alt="" loading="lazy">'+(p.photoIsShop?'<span class="pl">お店</span>':''):'<span class="nb">'+esc(p.name||p.role)+'</span>')+'</div>'+
         (p.tag?'<span class="tag u">'+esc(p.tag)+'</span>':'')+
         (p.name?'<p class="n">'+esc(p.name)+'<small>さん</small></p><p class="r">'+esc(p.role)+'</p>':'<p class="n">'+esc(p.role)+'</p>')+
-        '<p class="mb-ar">'+esc(p.area)+'</p>'+(p.line?'<p class="ln">'+esc(p.line)+'</p>':'')+'<p class="o">'+(p.long?'話を読む':'')+'</p></button>';
+        (p.line?'<p class="ln">'+esc(p.line)+'</p>':'')+'<p class="o">'+(p.long?'話を読む':'')+'</p></button>';
     }).join('');
     band.innerHTML='<div class="rowh" id="'+m.id+'"><h3><span class="no">'+k+'</span>'+esc(sec)+'</h3><span class="mb-n">'+list.length+'組</span></div><p class="rowl">'+esc(m.lead)+'</p><div class="car">'+cards+'</div>';
     bands.push(band);
   });
   var first=bands[0];
   bands.forEach(function(b){parent.insertBefore(b,meetBand)});
-  if(first)first.insertBefore(bar,first.firstChild);
   /* 上のメニューと「このページの中」 */
   var jump=document.getElementById('jump');
   if(jump)jump.innerHTML=Object.keys(MB_SEC).filter(function(s){return ps.some(function(p){return p.section===s})}).map(function(s){
     var p=ps.filter(function(q){return q.section===s&&q.photo})[0];
     return '<li><a href="#'+MB_SEC[s].id+'">'+(p?'<img src="'+esc(img(p.photo))+'" alt="">':'')+'<span><b>'+esc(s)+'</b><small>'+esc(MB_SEC[s].sub)+'</small></span><i>↓</i></a></li>'}).join('');
   var pidx=document.getElementById('pidx');
-  if(pidx){var nn=0;pidx.innerHTML=bands.map(function(b){var m=MB_SEC[b.dataset.sec];return '<a href="#'+m.id+'"><i>'+(++nn)+'</i>'+esc(m.idx)+'</a>'}).join('')+'<a href="#meet">会う</a>'}
+  if(pidx){var nn=0;pidx.innerHTML=bands.map(function(b){var m=MB_SEC[b.dataset.sec];return '<a href="#'+m.id+'"><i>'+(++nn)+'</i>'+esc(m.idx)+'</a>'}).join('')}
   /* 話のシート（openP で開く。他のページからの #p1 などもそのまま使える） */
   ps.forEach(function(p){
     var old=document.getElementById(p.id);if(old&&old.classList.contains('sheet'))old.remove();
@@ -134,14 +128,6 @@ function renderMachibito(ps){
     var tn=document.getElementById('todayn');if(tn)tn.textContent=open.length+'軒';
     tw.style.display=open.length?'':'none';
   }
-  /* 絞り込みの動き */
-  bar.addEventListener('click',function(e){
-    var b=e.target.closest('button');if(!b)return;var a=b.dataset.area;
-    bar.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
-    bands.forEach(function(band){var n=0;band.querySelectorAll('.mc').forEach(function(c){var on=!a||c.dataset.area===a;c.style.display=on?'':'none';if(on)n++});
-      band.querySelector('.mb-n').textContent=n+'組';band.classList.toggle('mb-empty',!n)});
-    document.querySelectorAll('.car').forEach(function(r){r.scrollLeft=0;r.dispatchEvent(new Event('scroll'))});
-  });
   bands.forEach(function(b){b.querySelectorAll('.car').forEach(ocCar)});
   if(tb&&!tb.closest('.oc-car'))ocCar(tb);
   /* 他のページから #g-shop や #p1 で来たとき */
@@ -157,7 +143,7 @@ function ocCar(r){
   function step(){return Math.max(240,r.clientWidth*0.8)}
   p.onclick=function(){r.scrollBy({left:-step(),behavior:'smooth'})};
   x.onclick=function(){r.scrollBy({left:step(),behavior:'smooth'})};
-  function upd(){p.disabled=r.scrollLeft<8;x.disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-8}
+  function upd(){p.disabled=r.scrollLeft<8;x.disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-8;p.style.visibility=p.disabled?'hidden':'';x.style.visibility=x.disabled?'hidden':''}
   r.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);setTimeout(upd,400);upd();
 }
 ready(function(){
