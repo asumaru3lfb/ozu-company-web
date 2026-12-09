@@ -19,6 +19,8 @@
  *
  * 決めごと
  *  - 「掲載しない」にチェックがある行は出さない。読むだけで、台帳には書き込まない
+ *  - 必須の項目（台帳で薄い黄色の列）がひとつでも空の行は出さない（REQ_ を参照）
+ *  - 画像の列が空なら、その行の「画像フォルダ」に入っている画像（いちばん新しいもの）を使う
  *  - 画像の列に Googleドライブの共有リンクを貼ると、表示用の画像URLに直して出す
  *  - メモ・情報源・元URLなどの内部の列は外に出さない
  */
@@ -36,6 +38,23 @@ function doGet(e) {
 }
 
 /* ---------- 共通 ---------- */
+/* 必須の項目。条件つきのものは、その条件の行だけ必須 */
+var REQ_ = {
+  '情報': function (r) {
+    var need = ['掲載先', 'タイトル', '内容（説明文）'];
+    var to = txt_(r['掲載先']), kind = txt_(r['ディスカバーの分類']);
+    if (to === 'ディスカバー大洲') need.push('ディスカバーの分類');
+    if (to === 'ディスカバー大洲' && kind === 'カレンダー') need.push('開始日');
+    if (to === 'ディスカバー大洲' && kind === '毎月・毎週') need.push('いつ（表示用）');
+    if (to === '関わり方ガイド') need.push('ガイド：通年・単発', 'いつ（表示用）');
+    return need;
+  },
+  '泊まる・歩く・体験する': function () { return ['名前', '説明', '画像（GoogleドライブのURL）']; },
+  '季節の見どころ': function () { return ['月', '時期', '見どころの名前', '説明']; },
+  'まちびと': function () { return ['ID', '分類', '肩書き・店名', '紹介文']; }
+};
+var IMG_COLS_ = ['画像（GoogleドライブのURL）', '写真（GoogleドライブのURL）'];
+
 function rows_(name) {
   var sh = SpreadsheetApp.getActive().getSheetByName(name);
   if (!sh) return [];
@@ -45,7 +64,32 @@ function rows_(name) {
     var o = {};
     head.forEach(function (h, i) { o[h] = r[i]; });
     return o;
-  }).filter(function (o) { return o['掲載しない'] !== true; });
+  }).filter(function (o) {
+    if (o['掲載しない'] === true) return false;
+    if (!head.some(function (h) { return txt_(o[h]); })) return false;
+    var need = REQ_[name] ? REQ_[name](o) : [];
+    var filled = function (h) { return txt_(o[h]) !== ''; };
+    if (!need.filter(function (h) { return IMG_COLS_.indexOf(h) < 0; }).every(filled)) return false;
+    /* 画像の列が空なら、画像フォルダの画像で埋める（カレンダーの行事は画像を使わないので見ない） */
+    if (txt_(o['ディスカバーの分類']) !== 'カレンダー') {
+      IMG_COLS_.forEach(function (c) { if (c in o && !txt_(o[c])) o[c] = folderImg_(o['画像フォルダ']); });
+    }
+    return need.every(filled);
+  });
+}
+/* 画像フォルダのリンク → 中のいちばん新しい画像の共有リンク（なければ空） */
+function folderImg_(link) {
+  var m = txt_(link).match(/folders\/([\w-]{20,})/);
+  if (!m) return '';
+  try {
+    var it = DriveApp.getFolderById(m[1]).getFiles(), best = null;
+    while (it.hasNext()) {
+      var f = it.next();
+      if (!/^image\//.test(f.getMimeType()) || f.isTrashed()) continue;
+      if (!best || f.getLastUpdated() > best.getLastUpdated()) best = f;
+    }
+    return best ? 'https://drive.google.com/file/d/' + best.getId() + '/view' : '';
+  } catch (e) { return ''; }
 }
 function txt_(v) { return String(v == null ? '' : v).trim(); }
 function day_(v) {
@@ -134,7 +178,7 @@ function guide_() {
 
 /* ---------- まちびとファイル ---------- */
 function machibito_() {
-  var people = rows_('まちびと').filter(function (r) { return txt_(r['名前']) || txt_(r['肩書き・店名']); }).map(function (r) {
+  var people = rows_('まちびと').map(function (r) {
     return {
       id: txt_(r['ID']), section: txt_(r['分類']), name: txt_(r['名前']), role: txt_(r['肩書き・店名']),
       tag: txt_(r['札（Uターンなど）']), quote: txt_(r['ひとこと']), intro: txt_(r['紹介文']),
