@@ -24,7 +24,8 @@ function getFeed(url,cb){
   var key='ocfeed:'+url,old=null;
   try{old=localStorage.getItem(key);if(old)cb(JSON.parse(old))}catch(e){old=null}
   fetch(url,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-    var d=JSON.parse(t);var cmp=t.replace(/"updated":"[^"]*"/,'');
+    var d=JSON.parse(t);if(!d||d.error)return;/* 読めなかったときは、前回の内容（なければページの元の内容）のまま */
+    var cmp=t.replace(/"updated":"[^"]*"/,'');
     if(old&&old.replace(/"updated":"[^"]*"/,'')===cmp)return;
     try{localStorage.setItem(key,t)}catch(e){}
     cb(d);

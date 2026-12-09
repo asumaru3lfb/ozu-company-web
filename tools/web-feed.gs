@@ -28,15 +28,29 @@ var TZ = 'Asia/Tokyo';
 
 function doGet(e) {
   var v = (e && e.parameter && e.parameter.view) || '';
-  var out;
-  if (v === 'discover') out = discover_();
-  else if (v === 'guide') out = guide_();
-  else if (v === 'machibito') out = machibito_();
-  else out = { error: 'view=discover | guide | machibito' };
+  if (['discover', 'guide', 'machibito'].indexOf(v) < 0) return json_({ error: 'view=discover | guide | machibito' });
+  var out = null, err = '';
+  try {
+    out = v === 'discover' ? discover_() : v === 'guide' ? guide_() : machibito_();
+  } catch (x) { err = String(x && x.message || x); }
+  /* 台帳が消された・壊れたときは、最後にうまく読めた内容を出す（backup.gs の bk_ 関数） */
+  if (!out || count_(v, out) === 0) {
+    var last = typeof bk_loadSnap_ === 'function' ? bk_loadSnap_(v) : null;
+    if (last) { last.fallback = true; last.reason = err || '台帳から1件も読めなかった'; return json_(last); }
+    out = out || { error: err };
+  } else if (typeof bk_saveSnap_ === 'function') {
+    bk_saveSnap_(v, out);
+  }
   out.updated = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
-  out.v = 5; /* コードの版。サイト側の確認用 */
+  out.v = 6; /* コードの版。サイト側の確認用 */
   if (IMG_ERR_.length) out.warn = IMG_ERR_;
-  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+  return json_(out);
+}
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function count_(v, o) {
+  if (v === 'discover') return (o.events || []).length + (o.stay || []).length + (o.monthly || []).length + (o.seasons || []).length;
+  if (v === 'guide') return (o.items || []).length;
+  return (o.people || []).length;
 }
 
 /* ---------- 共通 ---------- */
