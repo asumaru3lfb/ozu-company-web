@@ -967,3 +967,14 @@ ul.aid > li > a.oc-aid{display:grid !important;grid-template-columns:1fr auto;al
 .card .th{flex:0 0 220px !important;width:220px;height:auto !important;aspect-ratio:1/1;align-self:center}
 .card .th:empty{display:none}
 @media (max-width:640px){.card{flex-direction:column}.card .th{flex:none !important;width:100%;align-self:stretch}.card .bd{padding:12px 4px 4px !important}}
+/* ディスカバー：行事カードの上下に余白 */
+.ev{margin:0 0 16px !important}
+.nowbox .ev:last-child{margin-bottom:0 !important}
+/* 季節の見どころ：1件1枚、カードの上に黄色い月 */
+.mcar .mcw{flex:none;width:262px;scroll-snap-align:start;display:flex;flex-direction:column}
+.mcar .mcw .mc{flex:1;width:auto;scroll-snap-align:none}
+.mcw .mlab{align-self:flex-start;margin:0 0 8px;background:#FFC61A;color:#141a26;font-weight:900;font-size:15px;line-height:1;padding:7px 14px;border-radius:999px}
+.mcw .mc .bd .wh{font-size:12px;color:var(--oc-navy,#00489a);font-weight:700;margin:0 0 4px}
+.mcw .mc h3{font-size:17px;margin:0 0 6px}
+.mcw .mc h3 .chip{margin-left:6px;vertical-align:middle}
+.mcw .mc .bd p{font-size:13px;line-height:1.75;margin:0}

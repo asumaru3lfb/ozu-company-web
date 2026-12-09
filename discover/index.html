@@ -299,9 +299,9 @@ function card(e,on){
   else if(on){db='<div class="db on"><small>きょう</small><b>'+s.getDate()+'日</b><span>（'+W[s.getDay()]+'）</span></div>'}
   else{db='<div class="db"><small>'+(s.getMonth()+1)+'月</small><b>'+s.getDate()+'</b><span>'+W[s.getDay()]+(e.start!==e.end?'〜'+((en.getMonth()!==s.getMonth())?(en.getMonth()+1)+'/':'')+en.getDate()+'日':'')+'</span></div>'}
   var meta=[e.time,e.place].filter(Boolean).join('・');
-  var go=e.apply||e.src,lab='';if(e.apply){lab='申し込み・くわしく'}else{try{var hn=new URL(e.src).hostname;lab=(hn.indexOf('visitozu')>=0?'Visit Ozu':hn.indexOf('city.ozu')>=0?'大洲市':(e.by||'主催者'))+'の案内'}catch(x){}}
+  var go=e.apply||e.src,lab='';if(e.apply){lab='申し込み・くわしく'}else{try{var hn=new URL(e.src).hostname;lab=hn.indexOf('visitozu')>=0?'Visit Ozuの案内':hn.indexOf('city.ozu')>=0?'大洲市の案内':''}catch(x){}}/* 主催・問い合わせの名前はボタンに出さない */
   var tg=go?'a':'div',hr=go?' href="'+esc(go)+'" target="_blank" rel="noopener"':'';
-  return '<'+tg+' class="ev" id="ev-'+e.start+'"'+hr+'>'+db+'<div><h3>'+esc(e.title)+(e.kind==='予定'?'<span class="tag prep">日程は予定</span>':'')+'</h3><p class="mt">'+esc(meta)+'</p>'+(e.note?'<p class="nt">'+esc(e.note)+'</p>':'')+(go?'<span class="sr">'+esc(lab)+' ↗</span>':'')+'</div></'+tg+'>';
+  return '<'+tg+' class="ev" id="ev-'+e.start+'"'+hr+'>'+db+'<div><h3>'+esc(e.title)+(e.kind==='予定'?'<span class="tag prep">日程は予定</span>':'')+'</h3><p class="mt">'+esc(meta)+'</p>'+(e.note?'<p class="nt">'+esc(e.note)+'</p>':'')+(go&&lab?'<span class="sr">'+esc(lab)+' ↗</span>':'')+'</div></'+tg+'>';
 }
 // 同じ日に始まる行事が2件あるとき、カレンダーから飛ぶ先は最初の1件にする
 function dedupe(html){var seen={};return html.replace(/id="ev-([0-9-]+)"/g,function(m,d){if(seen[d])return '';seen[d]=1;return m})}

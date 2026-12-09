@@ -89,8 +89,10 @@ function eventsFeed(){
       var EN=['','JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
       var cm=new Date().getMonth()+1;
       var ss=d.seasons.slice().sort(function(a,b){return ((a.m-cm+12)%12)-((b.m-cm+12)%12)});
-      car.innerHTML=ss.map(function(s){return '<div class="mc'+(s.m===cm?' now':'')+'" data-m="'+s.m+'"><div class="ph">'+(s.photo?'<img src="'+esc(s.photo)+'" alt="'+esc(s.cap)+'" loading="lazy">':'')+'<span class="mo">'+s.m+'月</span>'+(s.cap?'<span class="cap">'+esc(s.cap)+'</span>':'')+'</div><div class="bd"><p class="en">'+EN[s.m]+'</p><h3>'+esc(s.head)+'</h3>'+
-        s.items.map(function(it){return '<div class="it"><p class="wh">'+esc(it.when)+'</p><h4>'+esc(it.name)+(it.chip?'<span class="chip">'+esc(it.chip)+'</span>':'')+'</h4><p>'+esc(it.note)+'</p>'+(it.url?'<a class="ol" href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.label)+'</a>':'')+'</div>'}).join('')+'</div></div>'}).join('');
+      /* 見どころ1件につきカード1枚。カードの上に黄色で月。写真はその月の1枚目のカードにだけ */
+      car.innerHTML=ss.map(function(s){return s.items.map(function(it,i){return '<div class="mcw'+(s.m===cm?' now':'')+'" data-m="'+s.m+'"><p class="mlab">'+s.m+'月</p><div class="mc">'+
+        (i===0&&s.photo?'<div class="ph"><img src="'+esc(s.photo)+'" alt="'+esc(s.cap)+'" loading="lazy">'+(s.cap?'<span class="cap">'+esc(s.cap)+'</span>':'')+'</div>':'')+
+        '<div class="bd">'+(it.when?'<p class="wh">'+esc(it.when)+'</p>':'')+'<h3>'+esc(it.name)+(it.chip?'<span class="chip">'+esc(it.chip)+'</span>':'')+'</h3>'+(it.note?'<p>'+esc(it.note)+'</p>':'')+(it.url?'<a class="ol" href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.label)+'</a>':'')+'</div></div></div>'}).join('')}).join('');
       car.scrollLeft=0;car.dispatchEvent(new Event('scroll'))}
   });
 }
@@ -183,7 +185,7 @@ function ocCar(r){
   function step(){return Math.max(240,r.clientWidth*0.8)}
   p.onclick=function(){r.scrollBy({left:-step(),behavior:'smooth'})};
   x.onclick=function(){r.scrollBy({left:step(),behavior:'smooth'})};
-  function upd(){p.disabled=r.scrollLeft<8;x.disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-8;p.style.visibility=p.disabled?'hidden':'';x.style.visibility=x.disabled?'hidden':''}
+  function upd(){p.disabled=r.scrollLeft<40;x.disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-40;p.style.visibility=p.disabled?'hidden':'';x.style.visibility=x.disabled?'hidden':''}
   r.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);setTimeout(upd,400);upd();
 }
 ready(function(){
