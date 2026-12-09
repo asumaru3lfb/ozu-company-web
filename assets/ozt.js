@@ -9,9 +9,10 @@
     prod:'https://ozu555-line.kita-management.workers.dev/f/',
     stg:'https://ozu555-line-staging.kita-management.workers.dev/f/'
   };
-  /* 今のフォームURL（? と # より前）→ 中継の名前 */
+  /* 今のフォームURL（? と # より前）→ 中継の名前。
+     同じフォームでも項目を選んだ状態で開くボタンは、a要素の data-oz-form="中継の名前" が優先
+     （例：ワーク＆スタディの「仕事の相談を送る」は data-oz-form="shigoto"） */
   var FORMS={
-    'https://forms.gle/doNvuMsXBFiUQsbc7':'shigoto', /* 仕事の相談 */
     'https://docs.google.com/forms/d/e/1FAIpQLSdtpcD2AVIDRpnaTf-ipNMQFQNbYWm8xONBHPD3l1qbrl_pMA/viewform':'otoiawase' /* お問い合わせ */
   };
   var tok=null,env=null;
@@ -33,8 +34,11 @@
   if(!tok||!/^[0-9a-f]{32}$/.test(tok))return;
   var base=env==='stg'?RELAY.stg:RELAY.prod;
   function fix(a){
-    var name=FORMS[(a.getAttribute('href')||'').split(/[?#]/)[0]];
-    if(name)a.setAttribute('href',base+name+'?t='+tok);
+    var h=a.getAttribute('href')||'';
+    if(h.indexOf(base)===0)return; /* 差し替え済み */
+    var name=a.getAttribute('data-oz-form')||FORMS[h.split(/[?#]/)[0]];
+    if(!/^[a-z]+$/.test(name||''))return;
+    a.setAttribute('href',base+name+'?t='+tok);
   }
   function wire(){[].forEach.call(document.querySelectorAll('a[href]'),fix)}
   /* あとからJSで足されるリンク（上のメニューの「お問い合わせ」など）にも効くよう、押した瞬間にも差し替える */
