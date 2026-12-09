@@ -982,7 +982,7 @@ ul.aid > li > a.oc-aid{display:grid !important;grid-template-columns:1fr auto;al
 html body .nowbox > .ev:not(:last-child),html body #tdySoon > .ev:not(:last-child){margin-bottom:16px !important}
 /* 季節の見どころ：月の列 */
 #mcar.mcar{display:block;overflow-x:auto}
-#mcar .sgrid{display:grid;grid-template-columns:repeat(12,240px);column-gap:14px;row-gap:14px;align-items:start;width:max-content}
+#mcar .sgrid{display:grid;column-gap:14px;row-gap:14px;align-items:start;width:max-content}
 #mcar .mlab{margin:0;background:#FFC61A;color:#141a26;font-weight:900;font-size:16px;text-align:center;padding:9px 0;border-radius:10px;scroll-snap-align:start}
 #mcar .mlab.now{background:#00489a;color:#fff}
 #mcar .mcol{display:flex;flex-direction:column;gap:12px}
@@ -1005,4 +1005,4 @@ html body .nowbox > .ev:not(:last-child),html body #tdySoon > .ev:not(:last-chil
 .ozpop p{margin:0;font-size:14.5px;line-height:1.85;color:#141a26}
 .ozpop .lk{display:inline-block;margin-top:14px;background:#00489a;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:9px 18px;border-radius:999px}
 .ozpop .x{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:22px;line-height:1;cursor:pointer}
-@media (max-width:640px){#mcar .sgrid{grid-template-columns:repeat(12,72vw)}#mcar .sc.wide .ph{flex-basis:40%}}
+@media (max-width:640px){#mcar{--mw:72vw}#mcar .sc.wide .ph{flex-basis:40%}}

@@ -106,16 +106,23 @@ function eventsFeed(){
       var all=[];d.seasons.forEach(function(s){s.items.forEach(function(it){it.m=s.m;it.photo=it.photo||s.photo;it.cap=it.cap||s.cap;all.push(it)})});
       window.ozSeason=all;
       var cardH=function(it,k,wide){return '<button type="button" class="sc'+(wide?' wide':'')+'" data-k="'+k+'"><span class="ph">'+(it.photo?'<img src="'+esc(it.photo)+'" alt="'+esc(it.cap||it.name)+'" loading="lazy">':'')+'</span><span class="t">'+esc(it.name)+'</span></button>'};
-      var h='';
-      order.forEach(function(m){h+='<p class="mlab'+(m===cm?' now':'')+'" style="grid-column:'+col(m)+';grid-row:1">'+m+'月</p>'});
-      order.forEach(function(m){var list=all.map(function(it,k){return [it,k]}).filter(function(x){return x[0].m===m&&!x[0].end});
-        h+='<div class="mcol" style="grid-column:'+col(m)+';grid-row:2">'+list.map(function(x){return cardH(x[0],x[1])}).join('')+'</div>'});
-      var row=3;
-      all.forEach(function(it,k){if(!it.end)return;var a=col(it.m),b=col(it.end);if(b<a)b=12;
-        h+='<div class="mspan" style="grid-column:'+a+' / '+(b+1)+';grid-row:'+(row++)+'">'+cardH(it,k,true)+'</div>'});
-      car.innerHTML='<div class="sgrid">'+h+'</div>';
+      /* ループ：12か月を3周ぶん並べ、まん中の周から見せる。端に近づいたら1周ぶん戻す（見た目は変わらない）。
+         月をまたぐもの（11月〜2月など）は、次の周の列にそのままはみ出して描く */
+      var h='',N=3,row0=3,spans=all.map(function(it,k){return [it,k]}).filter(function(x){return x[0].end});
+      for(var c=0;c<N;c++){var off=c*12;
+        order.forEach(function(m){h+='<p class="mlab'+(m===cm?' now':'')+'" data-c="'+c+'" style="grid-column:'+(col(m)+off)+';grid-row:1">'+m+'月</p>'});
+        order.forEach(function(m){var list=all.map(function(it,k){return [it,k]}).filter(function(x){return x[0].m===m&&!x[0].end});
+          h+='<div class="mcol" style="grid-column:'+(col(m)+off)+';grid-row:2">'+list.map(function(x){return cardH(x[0],x[1])}).join('')+'</div>'});
+        spans.forEach(function(x,n){var it=x[0],a=col(it.m)+off,len=(it.end-it.m+12)%12+1,b=Math.min(a+len,N*12+1);
+          h+='<div class="mspan" style="grid-column:'+a+' / '+b+';grid-row:'+(row0+n)+'">'+cardH(it,x[1],true)+'</div>'});
+      }
+      car.innerHTML='<div class="sgrid" style="grid-template-columns:repeat('+(N*12)+',var(--mw,240px))">'+h+'</div>';
       if(!car.dataset.pop){car.dataset.pop=1;car.addEventListener('click',function(ev){var b=ev.target.closest('.sc');if(b)ozSeasonPop(+b.dataset.k)})}
-      car.scrollLeft=0;car.dispatchEvent(new Event('scroll'))}
+      var cyc=function(){var a=car.querySelector('.mlab[data-c="0"]'),b=car.querySelector('.mlab[data-c="1"]');return a&&b?b.offsetLeft-a.offsetLeft:0};
+      requestAnimationFrame(function(){car.style.scrollSnapType='none';car.scrollLeft=cyc();car.style.scrollSnapType='';car.dispatchEvent(new Event('scroll'))});
+      if(!car.dataset.loop){car.dataset.loop=1;var t;car.addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function(){var w=cyc();if(!w)return;
+        if(car.scrollLeft<w*0.5||car.scrollLeft>w*1.5){car.style.scrollSnapType='none';car.scrollLeft+=car.scrollLeft<w*0.5?w:-w;car.style.scrollSnapType=''}},120)},{passive:true})}
+    }
   });
 }
 function machibitoFeed(){
