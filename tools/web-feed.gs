@@ -34,6 +34,8 @@ function doGet(e) {
   else if (v === 'machibito') out = machibito_();
   else out = { error: 'view=discover | guide | machibito' };
   out.updated = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
+  out.v = 2; /* コードの版。サイト側の確認用 */
+  if (IMG_ERR_.length) out.warn = IMG_ERR_;
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -53,6 +55,7 @@ var REQ_ = {
   '季節の見どころ': function () { return ['月', '時期', '見どころの名前', '説明']; },
   'まちびと': function () { return ['ID', '分類', '肩書き・店名', '紹介文']; }
 };
+var IMG_ERR_ = [];
 var IMG_COLS_ = ['画像（GoogleドライブのURL）', '写真（GoogleドライブのURL）'];
 
 function rows_(name) {
@@ -89,7 +92,7 @@ function folderImg_(link) {
       if (!best || f.getLastUpdated() > best.getLastUpdated()) best = f;
     }
     return best ? 'https://drive.google.com/file/d/' + best.getId() + '/view' : '';
-  } catch (e) { return ''; }
+  } catch (e) { IMG_ERR_.push(String(e.message || e)); return ''; }
 }
 function txt_(v) { return String(v == null ? '' : v).trim(); }
 function day_(v) {

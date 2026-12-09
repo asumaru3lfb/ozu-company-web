@@ -9,17 +9,28 @@ var WEB_FEED_URL='https://script.google.com/macros/s/AKfycbzsVYG6WfT7ryUbi7JU4O_
 var FEED_URL=WEB_FEED_URL;
 function feedUrl(view){var t=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('feedtest');if(t)return t;return WEB_FEED_URL?WEB_FEED_URL+(WEB_FEED_URL.indexOf('?')<0?'?':'&')+'view='+view:''}
 function escH(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML}
+/* 台帳の読み込み：前回読んだ内容をすぐ出し、新しい内容が届いたら（変わっていれば）出し直す */
+function getFeed(url,cb){
+  var key='ocfeed:'+url,old=null;
+  try{old=localStorage.getItem(key);if(old)cb(JSON.parse(old))}catch(e){old=null}
+  fetch(url,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+    var d=JSON.parse(t);var cmp=t.replace(/"updated":"[^"]*"/,'');
+    if(old&&old.replace(/"updated":"[^"]*"/,'')===cmp)return;
+    try{localStorage.setItem(key,t)}catch(e){}
+    cb(d);
+  }).catch(function(){});
+}
 function guideFeed(){
   var url=feedUrl('guide');
   if(!url||!/\/guide\//.test(location.pathname))return;
   var esc=escH;
   var chipCls={'受付中':'go','日程待ち':'ol','募集は終了':'done'};
-  fetch(url,{cache:'no-store'}).then(function(r){return r.json()}).then(function(data){
+  getFeed(url,function(data){
     var items=(data&&data.items)||[];if(!items.length)return;
     var sh=document.getElementById('now'),ps=document.getElementById('past');
     var rail=ps&&ps.parentElement.querySelector('#past ~ .oc-car .rail, #past ~ .rail');
     /* 台帳に移した今の中身を外して、台帳の内容で並べ直す */
-    if(sh){var n=sh.nextElementSibling;while(n&&n.matches('article.op')){var x=n.nextElementSibling;n.remove();n=x}}
+    if(sh){[].slice.call(document.querySelectorAll('article.op.oc-fed')).forEach(function(a){a.remove()});var n=sh.nextElementSibling;if(n&&n.matches('p.note'))n=n.nextElementSibling;while(n&&n.matches('article.op')){var x=n.nextElementSibling;n.remove();n=x}}
     if(rail)rail.innerHTML='';
     var chips=function(it){return '<span class="chip '+(chipCls[it.status]||'ol')+'">'+esc(it.status)+'</span>'+(it.tags||[]).map(function(t){return '<span class="chip ol">'+esc(t)+'</span>'}).join('')};
     var op=function(it){
@@ -40,7 +51,7 @@ function guideFeed(){
       a.innerHTML=(it.photo?'<div class="ph"><img src="'+esc(it.photo)+'" alt="'+esc(it.title)+'" loading="lazy"></div>':'')+(it.when?'<p class="when">'+esc(it.when)+'</p>':'')+'<h4>'+esc(it.title)+'</h4>'+(it.desc?'<p>'+esc(it.desc)+'</p>':'')+(it.url?'<span class="go">くわしい案内</span>':'');
       rail.appendChild(a)});
     if(rail)rail.dispatchEvent(new Event('scroll'));
-  }).catch(function(){});
+  });
 }
 /* まちびとファイル：4つの分類で出す */
 var MB_SEC={
@@ -58,7 +69,7 @@ function eventsFeed(){
   var url=(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('evtest'))||feedUrl('discover');
   if(!url)return;
   var esc=escH;
-  fetch(url,{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+  getFeed(url,function(d){
     if(!d)return;
     if(Array.isArray(d.events)&&typeof window.ozRenderEvents==='function')window.ozRenderEvents(d);
     var st=document.getElementById('stay'),rail=st&&st.closest('.oc-band,.wrap').querySelector('.rail');
@@ -68,7 +79,7 @@ function eventsFeed(){
     var mo=document.getElementById('monthly');
     if(mo&&d.monthly&&d.monthly.length){
       var box=mo.closest('.oc-band')||mo.parentNode;
-      [].slice.call(box.querySelectorAll('a.card')).forEach(function(a){a.remove()});
+      [].slice.call(box.querySelectorAll('.card')).forEach(function(a){a.remove()});
       var last=mo;d.monthly.forEach(function(m){
         var a=document.createElement(m.url?'a':'div');a.className='card';if(m.url){a.href=m.url;a.target='_blank';a.rel='noopener'}
         a.innerHTML='<div class="th">'+(m.photo?'<img src="'+esc(m.photo)+'" alt="" loading="lazy">':'')+'</div><div class="bd"><h3>'+esc(m.title)+'</h3>'+(m.when?'<p class="nx">'+esc(m.when)+'</p>':'')+'<p>'+esc(m.note)+'</p>'+(m.url?'<span class="go">くわしく</span>':'')+'</div>';
@@ -81,17 +92,17 @@ function eventsFeed(){
       car.innerHTML=ss.map(function(s){return '<div class="mc'+(s.m===cm?' now':'')+'" data-m="'+s.m+'"><div class="ph">'+(s.photo?'<img src="'+esc(s.photo)+'" alt="'+esc(s.cap)+'" loading="lazy">':'')+'<span class="mo">'+s.m+'月</span>'+(s.cap?'<span class="cap">'+esc(s.cap)+'</span>':'')+'</div><div class="bd"><p class="en">'+EN[s.m]+'</p><h3>'+esc(s.head)+'</h3>'+
         s.items.map(function(it){return '<div class="it"><p class="wh">'+esc(it.when)+'</p><h4>'+esc(it.name)+(it.chip?'<span class="chip">'+esc(it.chip)+'</span>':'')+'</h4><p>'+esc(it.note)+'</p>'+(it.url?'<a class="ol" href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.label)+'</a>':'')+'</div>'}).join('')+'</div></div>'}).join('');
       car.scrollLeft=0;car.dispatchEvent(new Event('scroll'))}
-  }).catch(function(){});
+  });
 }
 function machibitoFeed(){
   var url=feedUrl('machibito')||'people.json';/* WEB_FEED_URL が空のあいだは、書き出した machibito/people.json を読む */
   if(!/\/machibito\//.test(location.pathname))return;
-  fetch(url,{cache:'no-store'}).then(function(r){return r.json()}).then(function(data){
+  getFeed(url,function(data){
     var ps=(data&&data.people)||[];if(!ps.length)return;
     var AL={'まちを動かす人':'地域を動かす人','大洲で新しく始めた人':'地域を動かす人','行事を受け継ぐ人':'行事・文化を受け継ぐ人'};
     ps.forEach(function(p){if(AL[p.section])p.section=AL[p.section];if(!p.closed)p.closed=[]});
     renderMachibito(ps);
-  }).catch(function(){});
+  });
 }
 function renderMachibito(ps){
   ps=ps.filter(function(p){return !/OZU STORIES/.test(p.role+p.name)});/* OZU STORIES の案内は出さない */
