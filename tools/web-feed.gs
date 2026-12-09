@@ -1,0 +1,149 @@
+/**
+ * 大洲カンパニーWEB 掲載台帳 → サイトへの自動掲載（この台帳専用の Code.gs）
+ *
+ * 台帳：大洲カンパニーWEB 掲載台帳（ディスカバー大洲・まちびとファイル・関わり方ガイド）
+ *   https://docs.google.com/spreadsheets/d/1tsl4FzFoJAnuFy_xSwCNWjkF2Xlu9voUqZvzsaHLICQ/edit
+ *
+ * 入れ方（1回だけ）
+ *  1. 台帳を開く → 拡張機能 → Apps Script
+ *  2. Code.gs の中身をすべて消して、このファイルを丸ごと貼る → 保存
+ *  3. デプロイ → 新しいデプロイ → 種類：ウェブアプリ
+ *       次のユーザーとして実行：自分／アクセスできるユーザー：全員 → デプロイ（初回は許可を求められる）
+ *  4. 表示された「ウェブアプリのURL（…/exec）」を、assets/ozu-company.js の WEB_FEED_URL に入れる
+ *  以後、台帳を書き換えるだけでサイトに反映されます（コードを変えたときだけ「デプロイを管理 → 新バージョン」）。
+ *
+ * URL
+ *  …/exec?view=discover   ディスカバー大洲（行事・泊まる歩く体験する・毎月毎週・季節の見どころ）
+ *  …/exec?view=guide      関わり方ガイド（いま参加できること・通年・これまで）
+ *  …/exec?view=machibito  まちびとファイル
+ *
+ * 決めごと
+ *  - 「掲載しない」にチェックがある行は出さない。読むだけで、台帳には書き込まない
+ *  - 画像の列に Googleドライブの共有リンクを貼ると、表示用の画像URLに直して出す
+ *  - メモ・情報源・元URLなどの内部の列は外に出さない
+ */
+var TZ = 'Asia/Tokyo';
+
+function doGet(e) {
+  var v = (e && e.parameter && e.parameter.view) || '';
+  var out;
+  if (v === 'discover') out = discover_();
+  else if (v === 'guide') out = guide_();
+  else if (v === 'machibito') out = machibito_();
+  else out = { error: 'view=discover | guide | machibito' };
+  out.updated = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ---------- 共通 ---------- */
+function rows_(name) {
+  var sh = SpreadsheetApp.getActive().getSheetByName(name);
+  if (!sh) return [];
+  var v = sh.getDataRange().getValues();
+  var head = v.shift().map(function (h) { return String(h).trim(); });
+  return v.map(function (r) {
+    var o = {};
+    head.forEach(function (h, i) { o[h] = r[i]; });
+    return o;
+  }).filter(function (o) { return o['掲載しない'] !== true; });
+}
+function txt_(v) { return String(v == null ? '' : v).trim(); }
+function day_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd');
+  var m = String(v || '').match(/(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})/);
+  return m ? m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) : '';
+}
+function time_(v) {
+  if (v instanceof Date) { var s = Utilities.formatDate(v, TZ, 'H:mm'); return s === '0:00' ? '' : s; }
+  return txt_(v);
+}
+/* Googleドライブの共有リンク → 表示できる画像URL。ほかのURLはそのまま */
+function img_(v) {
+  var s = txt_(v);
+  var m = s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/) || s.match(/[?&]id=([\w-]{20,})/);
+  return m ? 'https://lh3.googleusercontent.com/d/' + m[1] + '=w1200' : s;
+}
+function url_(v) { var s = txt_(v); return /^https?:\/\//.test(s) ? s : ''; }
+function today_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'); }
+
+/* ---------- ディスカバー大洲 ---------- */
+function discover_() {
+  var info = rows_('情報').filter(function (r) { return txt_(r['掲載先']) === 'ディスカバー大洲'; });
+  var today = today_();
+  var until = Utilities.formatDate(new Date(Date.now() + 60 * 864e5), TZ, 'yyyy-MM-dd');
+  var events = [], monthly = [], stay = [];
+  info.forEach(function (r) {
+    var kind = txt_(r['ディスカバーの分類']), title = txt_(r['タイトル']);
+    if (!title) return;
+    var note = txt_(r['内容（説明文）']).replace(/\s+/g, ' ');
+    var link = url_(r['申し込み・くわしい案内のURL']);
+    if (kind === '毎月・毎週') {
+      monthly.push({ title: title, when: txt_(r['いつ（表示用）']), place: txt_(r['場所']), fee: txt_(r['料金']), note: note, url: link, photo: img_(r['画像（GoogleドライブのURL）']) });
+    } else if (kind === '泊まる・歩く・体験する') {
+      stay.push({ order: 0, title: title, note: note, url: link, label: '公式', photo: img_(r['画像（GoogleドライブのURL）']) });
+    } else {
+      var start = day_(r['開始日']); if (!start) return;
+      var end = day_(r['終了日']) || start; if (end < start) end = start;
+      if (end < today || start > until) return;
+      if (note.length > 90) note = note.slice(0, 88) + '…';
+      events.push({ id: txt_(r['ID']), title: title, start: start, end: end, time: time_(r['時間']), place: txt_(r['場所']), by: txt_(r['主催・問い合わせ']), note: note, src: link });
+    }
+  });
+  events.sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
+  rows_('泊まる・歩く・体験する').forEach(function (r) {
+    if (!txt_(r['名前'])) return;
+    stay.push({ order: Number(r['並び順']) || 99, title: txt_(r['名前']), note: txt_(r['説明']), url: url_(r['リンクURL']), label: txt_(r['リンクの文字']) || '公式', photo: img_(r['画像（GoogleドライブのURL）']) });
+  });
+  stay.sort(function (a, b) { return a.order - b.order; });
+  var months = {};
+  rows_('季節の見どころ').forEach(function (r) {
+    var m = Number(r['月']); if (!(m >= 1 && m <= 12) || !txt_(r['見どころの名前'])) return;
+    var mo = months[m] = months[m] || { m: m, head: '', photo: '', cap: '', items: [] };
+    if (!mo.head && txt_(r['月の見出し'])) mo.head = txt_(r['月の見出し']);
+    if (!mo.photo && txt_(r['写真（GoogleドライブのURL）'])) { mo.photo = img_(r['写真（GoogleドライブのURL）']); mo.cap = txt_(r['写真の説明']); }
+    mo.items.push({ when: txt_(r['時期']), name: txt_(r['見どころの名前']), chip: txt_(r['種類（見頃／例年）']), note: txt_(r['説明']), url: url_(r['リンクURL']), label: txt_(r['リンクの文字']) || '公式' });
+  });
+  var seasons = Object.keys(months).map(function (k) { return months[k]; }).sort(function (a, b) { return a.m - b.m; });
+  return { events: events, stay: stay, monthly: monthly, seasons: seasons };
+}
+
+/* ---------- 関わり方ガイド ---------- */
+function guide_() {
+  var today = today_();
+  var items = [];
+  rows_('情報').forEach(function (r) {
+    if (txt_(r['掲載先']) !== '関わり方ガイド' || !txt_(r['タイトル'])) return;
+    var yearRound = txt_(r['ガイド：通年・単発']) === '通年';
+    var end = day_(r['終了日']) || day_(r['ガイド：締切']);
+    var status = txt_(r['ガイド：受付の状態']) || '受付中';
+    var place;
+    if (yearRound) place = '通年';
+    else if (status === '募集は終了' || (end && end < today)) { place = 'これまで'; status = '募集は終了'; }
+    else place = 'いま';
+    items.push({
+      id: txt_(r['ID']), place: place, status: status, title: txt_(r['タイトル']),
+      desc: txt_(r['内容（説明文）']), when: txt_(r['いつ（表示用）']), where: txt_(r['場所']),
+      fee: txt_(r['料金']), by: txt_(r['主催・問い合わせ']), url: url_(r['申し込み・くわしい案内のURL']),
+      tags: txt_(r['タグ（カンマ区切り）']).split(/[,、]/).map(function (s) { return s.trim(); }).filter(String),
+      photo: img_(r['画像（GoogleドライブのURL）']), start: day_(r['開始日']), deadline: day_(r['ガイド：締切'])
+    });
+  });
+  items.sort(function (a, b) { return (b.start || '') < (a.start || '') ? -1 : 1; });
+  return { items: items };
+}
+
+/* ---------- まちびとファイル ---------- */
+function machibito_() {
+  var people = rows_('まちびと').filter(function (r) { return txt_(r['名前']) || txt_(r['肩書き・店名']); }).map(function (r) {
+    return {
+      id: txt_(r['ID']), section: txt_(r['分類']), name: txt_(r['名前']), role: txt_(r['肩書き・店名']),
+      tag: txt_(r['札（Uターンなど）']), quote: txt_(r['ひとこと']), intro: txt_(r['紹介文']),
+      long: txt_(r['くわしい話（段落は空行で区切る）']), line: '', place: txt_(r['会える場所']),
+      hours: txt_(r['営業日・営業時間']), closed: txt_(r['定休日（例：火,水）']).split(/[,、・]/).map(function (s) { return s.trim(); }).filter(String),
+      url: url_(r['紹介記事のURL']), photo: img_(r['写真（GoogleドライブのURL）']), credit: txt_(r['写真のクレジット']),
+      photoIsShop: r['写真はお店'] === true, order: Number(r['並び順']) || 999
+    };
+  });
+  people.sort(function (a, b) { return a.order - b.order; });
+  return { people: people };
+}

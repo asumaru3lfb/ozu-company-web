@@ -1,66 +1,95 @@
 /* 大洲カンパニー 6ページの共通の動き（矢印スライド・カレンダーのポップアップ・ホバー・文言） */
 (function(){
 function ready(f){document.readyState!=='loading'?f():document.addEventListener('DOMContentLoaded',f)}
-/* 台帳から自動で載せる。台帳の Code.gs（ウェブアプリ）のURL（…/exec）を FEED_URL に入れる。
+/* 台帳から自動で載せる。
+   WEB_FEED_URL … 大洲カンパニーWEB 掲載台帳（ディスカバー大洲・まちびと・関わり方ガイドを1つで管理）の Code.gs（tools/web-feed.gs）の …/exec
    空のあいだは何もしない（HTMLに書いてある今の内容が出る）。
-   ?view=guide     … 関わり方ガイド（tools/guide-feed.gs）
-   ?view=machibito … まちびとファイル（tools/machibito-feed.gs） */
-var FEED_URL='';
-function feedUrl(view){return FEED_URL+(FEED_URL.indexOf('?')<0?'?':'&')+'view='+view}
-var GUIDE_FEED_URL=FEED_URL?feedUrl('guide'):'';
+   ローカル確認：?feedtest=（JSONのURL）で差し替えられる */
+var WEB_FEED_URL='';
+var FEED_URL=WEB_FEED_URL;
+function feedUrl(view){var t=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('feedtest');if(t)return t;return WEB_FEED_URL?WEB_FEED_URL+(WEB_FEED_URL.indexOf('?')<0?'?':'&')+'view='+view:''}
+function escH(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML}
 function guideFeed(){
-  if(!GUIDE_FEED_URL||!/\/guide\//.test(location.pathname))return;
-  var esc=function(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML};
-  var today=new Date();today.setHours(0,0,0,0);
+  var url=feedUrl('guide');
+  if(!url||!/\/guide\//.test(location.pathname))return;
+  var esc=escH;
   var chipCls={'受付中':'go','日程待ち':'ol','募集は終了':'done'};
-  fetch(GUIDE_FEED_URL,{cache:'no-store'}).then(function(r){return r.json()}).then(function(data){
-    (data.items||[]).forEach(function(it){
-      var closed=it.until&&new Date(it.until+'T23:59:59')<today;
-      var place=it.place;if(place==='いま参加できること'&&closed)place='これまでにあった手伝い';
-      var chips='<span class="chip '+(chipCls[closed?'募集は終了':it.status]||'ol')+'">'+esc(closed?'募集は終了':it.status)+'</span>'+(it.tags||[]).map(function(t){return '<span class="chip ol">'+esc(t)+'</span>'}).join('');
-      if(place==='いま参加できること'){
-        var meta=[['いつ',it.when],['どこで',it.where],['費用',it.fee],['募集元',it.by]].filter(function(m){return m[1]}).map(function(m){return '<li><b>'+m[0]+'</b><span>'+esc(m[1])+'</span></li>'}).join('');
-        var art=document.createElement('article');art.className='op oc-fed';art.dataset.id=it.id||'';
-        art.innerHTML='<div>'+chips+'</div><h4>'+esc(it.title)+'</h4>'+(it.desc?'<p>'+esc(it.desc)+'</p>':'')+(meta?'<ul class="meta">'+meta+'</ul>':'')+(it.url?'<a class="apply" href="'+esc(it.url)+'" target="_blank" rel="noopener"><span>申し込む</span></a>':'');
-        var sh=document.getElementById('now');if(!sh)return;
-        var last=sh,n=sh.nextElementSibling;while(n&&n.matches('article.op,p.note')){last=n;n=n.nextElementSibling}
-        last.after(art);
-      }else{
-        var id=place==='毎年この時期にあること'?'season':'past';
-        var sh2=document.getElementById(id);if(!sh2)return;
-        var rail=sh2.parentElement.querySelector('#'+id+' ~ .oc-car .rail, #'+id+' ~ .rail');if(!rail)return;
-        var a=document.createElement(it.url?'a':'div');a.className='rc'+(it.photo?'':' np')+' oc-fed';
-        if(it.url){a.href=it.url;a.target='_blank';a.rel='noopener'}
-        a.innerHTML=(it.photo?'<div class="ph"><img src="'+esc(it.photo)+'" alt="'+esc(it.title)+'" loading="lazy"></div>':'')+(it.when?'<p class="when">'+esc(it.when)+'</p>':'')+'<h4>'+esc(it.title)+'</h4>'+(it.desc?'<p>'+esc(it.desc)+'</p>':'')+(it.where||it.fee?'<p>'+esc([it.where,it.fee].filter(Boolean).join('・'))+'</p>':'')+'<div>'+chips+'</div>'+(it.url?'<span class="go">くわしい案内</span>':'');
-        if(id==='past')rail.insertBefore(a,rail.firstChild);else rail.appendChild(a);
-      }
-    });
+  fetch(url,{cache:'no-store'}).then(function(r){return r.json()}).then(function(data){
+    var items=(data&&data.items)||[];if(!items.length)return;
+    var sh=document.getElementById('now'),ps=document.getElementById('past');
+    var rail=ps&&ps.parentElement.querySelector('#past ~ .oc-car .rail, #past ~ .rail');
+    /* 台帳に移した今の中身を外して、台帳の内容で並べ直す */
+    if(sh){var n=sh.nextElementSibling;while(n&&n.matches('article.op')){var x=n.nextElementSibling;n.remove();n=x}}
+    if(rail)rail.innerHTML='';
+    var chips=function(it){return '<span class="chip '+(chipCls[it.status]||'ol')+'">'+esc(it.status)+'</span>'+(it.tags||[]).map(function(t){return '<span class="chip ol">'+esc(t)+'</span>'}).join('')};
+    var op=function(it){
+      var meta=[['いつ',it.when],['どこで',it.where],['費用',it.fee],['募集元',it.by]].filter(function(m){return m[1]}).map(function(m){return '<li><b>'+m[0]+'</b><span>'+esc(m[1])+'</span></li>'}).join('');
+      var art=document.createElement('article');art.className='op oc-fed'+(it.place==='通年'?' oc-year':'');art.dataset.id=it.id||'';
+      art.innerHTML='<div>'+chips(it)+(it.place==='通年'?'<span class="chip ol">通年</span>':'')+'</div><h4>'+esc(it.title)+'</h4>'+(it.desc?'<p>'+esc(it.desc)+'</p>':'')+(meta?'<ul class="meta">'+meta+'</ul>':'')+(it.url?'<a class="apply" href="'+esc(it.url)+'" target="_blank" rel="noopener"><span>'+(it.status==='受付中'?'申し込む':'くわしい案内')+'</span></a>':'');
+      return art};
+    /* いま参加できること：単発（締切の近い順）→ 通年 */
+    var now=items.filter(function(i){return i.place==='いま'}).sort(function(a,b){return (a.deadline||a.start||'9')<(b.deadline||b.start||'9')?-1:1});
+    var year=items.filter(function(i){return i.place==='通年'});
+    if(sh){var last=sh,nt=sh.nextElementSibling;if(nt&&nt.matches('p.note'))last=nt;
+      now.concat(year).forEach(function(it){var a=op(it);last.after(a);last=a});
+      var c=sh.querySelector('small');if(c)c.textContent=(now.length+year.length)+'件'}
+    /* これまでにあった手伝い */
+    if(rail)items.filter(function(i){return i.place==='これまで'}).forEach(function(it){
+      var a=document.createElement(it.url?'a':'div');a.className='rc'+(it.photo?' sm':' np')+' oc-fed';
+      if(it.url){a.href=it.url;a.target='_blank';a.rel='noopener'}
+      a.innerHTML=(it.photo?'<div class="ph"><img src="'+esc(it.photo)+'" alt="'+esc(it.title)+'" loading="lazy"></div>':'')+(it.when?'<p class="when">'+esc(it.when)+'</p>':'')+'<h4>'+esc(it.title)+'</h4>'+(it.desc?'<p>'+esc(it.desc)+'</p>':'')+(it.url?'<span class="go">くわしい案内</span>':'');
+      rail.appendChild(a)});
+    if(rail)rail.dispatchEvent(new Event('scroll'));
   }).catch(function(){});
 }
-/* まちびとファイル：②まちびと名鑑で「載せてよい」に○がある人を、5つのセクション＋地域の絞り込みで出す */
+/* まちびとファイル：4つの分類で出す */
 var MB_SEC={
   '店や宿を営む人':{id:'g-shop',sub:'町家の店・宿・カフェ',lead:'町家を直して開いた店と宿。多くは、この10年で城下町に入ってきた人たちです。',idx:'店や宿'},
   'ものをつくる人':{id:'g-maker',sub:'菓子・酒・ビール・木工・農業・養蚕',lead:'大洲の素材で、ものをつくっている人たち。',idx:'つくる'},
   '行事・文化を受け継ぐ人':{id:'g-culture',sub:'鵜飼・鉄砲隊・神楽・まち歩きの案内',lead:'鵜飼、鉄砲隊、神楽。季節の行事を受け継いでいる人たち。',idx:'行事'},
-  'まちを動かす人':{id:'g-maker2',sub:'空き家の再生・地域の会・行政・発信',lead:'空き家を直し、地域の会をつくり、まちの外へ伝えている人たち。',idx:'まち'}
+  '地域を動かす人':{id:'g-maker2',sub:'空き家の再生・地域の会・行政・発信',lead:'空き家を直し、地域の会をつくり、まちの外へ伝えている人たち。',idx:'まち'}
 };
 var MB_AREAS=['城下町（肱南）','大洲地区（城下町の外）','長浜（海）','肱川・河辺（山）','そのほかの市内'];
 var PIN='<svg class="pin" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.6 4.6 0 0 0-4.6 4.6c0 3.4 4.6 8.4 4.6 8.4s4.6-5 4.6-8.4A4.6 4.6 0 0 0 8 1.5zm0 6.3a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4z"/></svg>';
-/* ディスカバー大洲の行事：台帳「イベント」シートから（tools/events-feed.gs）。
-   FEED_URL が空のあいだ、または読めなかったときは、ページに埋め込んだ行事（kyouData）のまま */
+/* ディスカバー大洲：行事（①②）・泊まる歩く体験する（③）・毎月毎週（④）・季節の見どころ（⑤）を台帳から。
+   読めなかったときは、ページに書いてある内容のまま */
 function eventsFeed(){
-  if(!/\/discover\//.test(location.pathname)||typeof window.ozRenderEvents!=='function')return;
-  var url=(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('evtest'))||(FEED_URL?feedUrl('events'):'');
+  if(!/\/discover\//.test(location.pathname))return;
+  var url=(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('evtest'))||feedUrl('discover');
   if(!url)return;
+  var esc=escH;
   fetch(url,{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
-    if(d&&Array.isArray(d.events))window.ozRenderEvents(d);
+    if(!d)return;
+    if(Array.isArray(d.events)&&typeof window.ozRenderEvents==='function')window.ozRenderEvents(d);
+    var st=document.getElementById('stay'),rail=st&&st.closest('.oc-band,.wrap').querySelector('.rail');
+    if(rail&&d.stay&&d.stay.length){
+      rail.innerHTML=d.stay.map(function(s){return '<a class="rc" href="'+esc(s.url||'#')+'" target="_blank" rel="noopener"><div class="ph">'+(s.photo?'<img src="'+esc(s.photo)+'" alt="'+esc(s.title)+'" loading="lazy">':'')+'</div><div class="bd"><h3>'+esc(s.title)+'</h3><p>'+esc(s.note)+'</p><span class="go">'+esc(s.label||'公式')+'</span></div></a>'}).join('');
+      var c=st.querySelector('.cnt');if(c)c.textContent=d.stay.length+'件';rail.dispatchEvent(new Event('scroll'))}
+    var mo=document.getElementById('monthly');
+    if(mo&&d.monthly&&d.monthly.length){
+      var box=mo.closest('.oc-band')||mo.parentNode;
+      [].slice.call(box.querySelectorAll('a.card')).forEach(function(a){a.remove()});
+      var last=mo;d.monthly.forEach(function(m){
+        var a=document.createElement(m.url?'a':'div');a.className='card';if(m.url){a.href=m.url;a.target='_blank';a.rel='noopener'}
+        a.innerHTML='<div class="th">'+(m.photo?'<img src="'+esc(m.photo)+'" alt="" loading="lazy">':'')+'</div><div class="bd"><h3>'+esc(m.title)+'</h3>'+(m.when?'<p class="nx">'+esc(m.when)+'</p>':'')+'<p>'+esc(m.note)+'</p>'+(m.url?'<span class="go">くわしく</span>':'')+'</div>';
+        last.after(a);last=a})}
+    var car=document.getElementById('mcar');
+    if(car&&d.seasons&&d.seasons.length){
+      var EN=['','JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+      var cm=new Date().getMonth()+1;
+      var ss=d.seasons.slice().sort(function(a,b){return ((a.m-cm+12)%12)-((b.m-cm+12)%12)});
+      car.innerHTML=ss.map(function(s){return '<div class="mc'+(s.m===cm?' now':'')+'" data-m="'+s.m+'"><div class="ph">'+(s.photo?'<img src="'+esc(s.photo)+'" alt="'+esc(s.cap)+'" loading="lazy">':'')+'<span class="mo">'+s.m+'月</span>'+(s.cap?'<span class="cap">'+esc(s.cap)+'</span>':'')+'</div><div class="bd"><p class="en">'+EN[s.m]+'</p><h3>'+esc(s.head)+'</h3>'+
+        s.items.map(function(it){return '<div class="it"><p class="wh">'+esc(it.when)+'</p><h4>'+esc(it.name)+(it.chip?'<span class="chip">'+esc(it.chip)+'</span>':'')+'</h4><p>'+esc(it.note)+'</p>'+(it.url?'<a class="ol" href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.label)+'</a>':'')+'</div>'}).join('')+'</div></div>'}).join('');
+      car.scrollLeft=0;car.dispatchEvent(new Event('scroll'))}
   }).catch(function(){});
 }
 function machibitoFeed(){
-  var url=(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('feedtest'))||(FEED_URL?feedUrl('machibito'):'people.json');/* FEED_URL が空のあいだは、台帳から書き出した machibito/people.json を読む *//* feedtest はローカル確認用 */
-  if(!url||!/\/machibito\//.test(location.pathname))return;
+  var url=feedUrl('machibito')||'people.json';/* WEB_FEED_URL が空のあいだは、書き出した machibito/people.json を読む */
+  if(!/\/machibito\//.test(location.pathname))return;
   fetch(url,{cache:'no-store'}).then(function(r){return r.json()}).then(function(data){
     var ps=(data&&data.people)||[];if(!ps.length)return;
+    var AL={'まちを動かす人':'地域を動かす人','大洲で新しく始めた人':'地域を動かす人','行事を受け継ぐ人':'行事・文化を受け継ぐ人'};
+    ps.forEach(function(p){if(AL[p.section])p.section=AL[p.section];if(!p.closed)p.closed=[]});
     renderMachibito(ps);
   }).catch(function(){});
 }
