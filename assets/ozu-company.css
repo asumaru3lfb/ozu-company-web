@@ -963,3 +963,7 @@ ul.aid > li > a.oc-aid{display:grid !important;grid-template-columns:1fr auto;al
 #soudan ul.lk > li > a{display:flex !important;width:100% !important;height:100%;box-sizing:border-box;margin:0 !important}
 #soudan .ask a.main{display:flex !important;width:100% !important;box-sizing:border-box;justify-content:center}
 .pn a.main.ghost,.pn a.main.ghost small{color:#fff !important}
+/* 毎月・毎週の催し：画像を大きな正方形に */
+.card .th{flex:0 0 220px !important;width:220px;height:auto !important;aspect-ratio:1/1;align-self:center}
+.card .th:empty{display:none}
+@media (max-width:640px){.card{flex-direction:column}.card .th{flex:none !important;width:100%;align-self:stretch}.card .bd{padding:12px 4px 4px !important}}
