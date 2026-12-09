@@ -121,6 +121,14 @@ function eventsFeed(){
         h+='<div class="mcell" style="grid-column:'+p.a+' / '+p.b+';grid-row:'+r+'">'+cardH(p.it,p.k,p.b-p.a>1)+'</div>'});
       car.innerHTML='<div class="sgrid" style="grid-template-columns:repeat('+(N*12)+',var(--mw,240px))">'+h+'</div>';
       if(!car.dataset.pop){car.dataset.pop=1;car.addEventListener('click',function(ev){var b=ev.target.closest('.sc');if(b)ozSeasonPop(+b.dataset.k)})}
+      /* 高さを測って、各列のすぐ下に詰める（4pxきざみの細かい段に置く） */
+      var pack=function(){var U=4,G=14,H={};
+        [].slice.call(car.querySelectorAll('.mcell')).forEach(function(el){
+          var m=el.style.gridColumn.match(/(\d+)\s*\/\s*(\d+)/);if(!m)return;var a=+m[1],b=+m[2],top=0,q;
+          for(q=a;q<b;q++)top=Math.max(top,H[q]||0);
+          var span=Math.ceil((el.firstChild.offsetHeight+G)/U);
+          el.style.gridRow=(2+top)+' / span '+span;for(q=a;q<b;q++)H[q]=top+span})};
+      pack();if(!car.dataset.pk){car.dataset.pk=1;addEventListener('resize',function(){clearTimeout(car._pk);car._pk=setTimeout(pack,150)})}
       var cyc=function(){var a=car.querySelector('.mlab[data-c="0"]'),b=car.querySelector('.mlab[data-c="1"]');return a&&b?b.offsetLeft-a.offsetLeft:0};
       requestAnimationFrame(function(){car.style.scrollSnapType='none';car.scrollLeft=cyc();car.style.scrollSnapType='';car.dispatchEvent(new Event('scroll'))});
       if(!car.dataset.loop){car.dataset.loop=1;var t;car.addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function(){var w=cyc();if(!w)return;
