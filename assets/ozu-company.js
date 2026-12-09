@@ -10,6 +10,16 @@ var FEED_URL=WEB_FEED_URL;
 function feedUrl(view){var t=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('feedtest');if(t)return t;return WEB_FEED_URL?WEB_FEED_URL+(WEB_FEED_URL.indexOf('?')<0?'?':'&')+'view='+view:''}
 function escH(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML}
 /* 台帳の読み込み：前回読んだ内容をすぐ出し、新しい内容が届いたら（変わっていれば）出し直す */
+/* 季節の見どころのくわしい内容（ポップアップ） */
+function ozSeasonPop(k){
+  var it=(window.ozSeason||[])[k];if(!it)return;var esc=escH;
+  var d=document.getElementById('ozpop');
+  if(!d){d=document.createElement('div');d.id='ozpop';d.className='ozpop';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');document.body.appendChild(d);
+    d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.x'))d.hidden=true});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')d.hidden=true})}
+  d.innerHTML='<div class="box">'+(it.photo?'<img src="'+esc(it.photo)+'" alt="'+esc(it.cap||it.name)+'">':'')+'<div class="in"><p class="mm">'+it.m+'月'+(it.end?'〜'+it.end+'月':'')+(it.when?'　'+esc(it.when):'')+'</p><h3>'+esc(it.name)+(it.chip?'<span class="chip">'+esc(it.chip)+'</span>':'')+'</h3>'+(it.note?'<p>'+esc(it.note)+'</p>':'')+(it.url?'<a class="lk" href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.label||'公式')+' ↗</a>':'')+'</div><button type="button" class="x" aria-label="閉じる">×</button></div>';
+  d.hidden=false;
+}
 function getFeed(url,cb){
   var key='ocfeed:'+url,old=null;
   try{old=localStorage.getItem(key);if(old)cb(JSON.parse(old))}catch(e){old=null}
@@ -89,10 +99,22 @@ function eventsFeed(){
       var EN=['','JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
       var cm=new Date().getMonth()+1;
       var ss=d.seasons.slice().sort(function(a,b){return ((a.m-cm+12)%12)-((b.m-cm+12)%12)});
-      /* 見どころ1件につきカード1枚。カードの上に黄色で月。写真はその月の1枚目のカードにだけ */
-      car.innerHTML=ss.map(function(s){return s.items.map(function(it,i){return '<div class="mcw'+(s.m===cm?' now':'')+'" data-m="'+s.m+'"><p class="mlab">'+s.m+'月</p><div class="mc">'+
-        (i===0&&s.photo?'<div class="ph"><img src="'+esc(s.photo)+'" alt="'+esc(s.cap)+'" loading="lazy">'+(s.cap?'<span class="cap">'+esc(s.cap)+'</span>':'')+'</div>':'')+
-        '<div class="bd">'+(it.when?'<p class="wh">'+esc(it.when)+'</p>':'')+'<h3>'+esc(it.name)+(it.chip?'<span class="chip">'+esc(it.chip)+'</span>':'')+'</h3>'+(it.note?'<p>'+esc(it.note)+'</p>':'')+(it.url?'<a class="ol" href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.label)+'</a>':'')+'</div></div></div>'}).join('')}).join('');
+      /* 月ごとに1列（列の幅＝カード1枚）。上に月の帯、その下にその月の見どころを縦に。
+         月をまたぐもの（終わりの月あり）は、月の列の下に、またぐ月の幅で横長に */
+      var order=[];for(var q=0;q<12;q++)order.push((cm-1+q)%12+1);
+      var col=function(m){return order.indexOf(m)+1};
+      var all=[];d.seasons.forEach(function(s){s.items.forEach(function(it){it.m=s.m;it.photo=it.photo||s.photo;it.cap=it.cap||s.cap;all.push(it)})});
+      window.ozSeason=all;
+      var cardH=function(it,k,wide){return '<button type="button" class="sc'+(wide?' wide':'')+'" data-k="'+k+'"><span class="ph">'+(it.photo?'<img src="'+esc(it.photo)+'" alt="'+esc(it.cap||it.name)+'" loading="lazy">':'')+'</span><span class="t">'+esc(it.name)+'</span></button>'};
+      var h='';
+      order.forEach(function(m){h+='<p class="mlab'+(m===cm?' now':'')+'" style="grid-column:'+col(m)+';grid-row:1">'+m+'月</p>'});
+      order.forEach(function(m){var list=all.map(function(it,k){return [it,k]}).filter(function(x){return x[0].m===m&&!x[0].end});
+        h+='<div class="mcol" style="grid-column:'+col(m)+';grid-row:2">'+list.map(function(x){return cardH(x[0],x[1])}).join('')+'</div>'});
+      var row=3;
+      all.forEach(function(it,k){if(!it.end)return;var a=col(it.m),b=col(it.end);if(b<a)b=12;
+        h+='<div class="mspan" style="grid-column:'+a+' / '+(b+1)+';grid-row:'+(row++)+'">'+cardH(it,k,true)+'</div>'});
+      car.innerHTML='<div class="sgrid">'+h+'</div>';
+      if(!car.dataset.pop){car.dataset.pop=1;car.addEventListener('click',function(ev){var b=ev.target.closest('.sc');if(b)ozSeasonPop(+b.dataset.k)})}
       car.scrollLeft=0;car.dispatchEvent(new Event('scroll'))}
   });
 }

@@ -34,7 +34,7 @@ function doGet(e) {
   else if (v === 'machibito') out = machibito_();
   else out = { error: 'view=discover | guide | machibito' };
   out.updated = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
-  out.v = 2; /* コードの版。サイト側の確認用 */
+  out.v = 3; /* コードの版。サイト側の確認用 */
   if (IMG_ERR_.length) out.warn = IMG_ERR_;
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -148,7 +148,8 @@ function discover_() {
     var mo = months[m] = months[m] || { m: m, head: '', photo: '', cap: '', items: [] };
     if (!mo.head && txt_(r['月の見出し'])) mo.head = txt_(r['月の見出し']);
     if (!mo.photo && txt_(r['写真（GoogleドライブのURL）'])) { mo.photo = img_(r['写真（GoogleドライブのURL）']); mo.cap = txt_(r['写真の説明']); }
-    mo.items.push({ when: txt_(r['時期']), name: txt_(r['見どころの名前']), chip: txt_(r['種類（見頃／例年）']), note: txt_(r['説明']), url: url_(r['リンクURL']), label: txt_(r['リンクの文字']) || '公式' });
+    var em = Number(r['終わりの月（月をまたぐとき）']);
+    mo.items.push({ when: txt_(r['時期']), name: txt_(r['見どころの名前']), chip: txt_(r['種類（見頃／例年）']), note: txt_(r['説明']), url: url_(r['リンクURL']), label: txt_(r['リンクの文字']) || '公式', photo: img_(r['写真（GoogleドライブのURL）']), cap: txt_(r['写真の説明']), end: (em >= 1 && em <= 12 && em !== m) ? em : 0 });
   });
   var seasons = Object.keys(months).map(function (k) { return months[k]; }).sort(function (a, b) { return a.m - b.m; });
   return { events: events, stay: stay, monthly: monthly, seasons: seasons };
