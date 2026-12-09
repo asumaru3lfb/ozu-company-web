@@ -442,9 +442,9 @@ const PEOPLE={"p32": "data:image/webp;base64,UklGRpCYAABXRUJQVlA4WAoAAAAQAAAAlgM
   const TS=[1.25,1,1.1,.95,1.2,1,1.05,1.25,.95,1.1,1];
   const tg=TAGS.map(t=>{const s=document.createElement('span'); s.className='htag'; s.textContent=t; st.appendChild(s); return s;});
   const PPC=[[0.07, 0.81, 0.42], [0.46, 0.82, 0.4], [0.88, 0.8, 0.44], [0.735, 0.81, 0.42], [0.6, 0.56, 0.38], [0.2, 0.83, 0.38]];
-  const PSP=[[0.12, 0.925, 0.19], [0.7, 0.925, 0.19], [0.9, 0.925, 0.19], [0.52, 0.915, 0.21], [0.72, 0.55, 0.15], [0.32, 0.925, 0.19]];
-  const TPC=[[.60,.08],[.86,.12],[.54,.56],[.86,.36],[.10,.40],[.22,.52],[.62,.96],[.40,.95],[.06,.62],[.30,.30],[.96,.30]];
-  const TSP=[[.80,.26],[.40,.24],[.50,.46],[.86,.44],[.14,.44],[.36,.76],[.64,.80],[.50,.97],[.12,.80],[.66,.56],[.58,.30]];
+  const PSP=[[0.13, 0.9, 0.19], [0.8, 0.72, 0.16], [0.87, 0.925, 0.19], [0.5, 0.93, 0.2], [0.62, 0.5, 0.13], [0.3, 0.74, 0.16]];
+  const TPC=[[.60,.08],[.86,.12],[.54,.56],[.86,.36],[.10,.40],[.22,.52],[.62,.96],[.40,.95],[.06,.55],[.30,.39],[.96,.30]];
+  const TSP=[[.80,.26],[.40,.24],[.50,.46],[.86,.44],[.14,.44],[.27,.515],[.62,.765],[.50,.97],[.15,.58],[.66,.605],[.58,.30]];
   const ROT=[2, -2, -3, 0, 2, 0];
   let geo=[];
   function place(){
@@ -515,7 +515,7 @@ const PEOPLE={"p32": "data:image/webp;base64,UklGRpCYAABXRUJQVlA4WAoAAAAQAAAAlgM
     document.addEventListener('click',e=>{if(!e.target.closest('.wdd'))set(false)});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){set(false)}});})();
   const dlg=document.getElementById('dlg'), go=document.getElementById('dlggo');
-  document.addEventListener('click',e=>{const a=e.target.closest('a[data-dest]'); if(!a) return; e.preventDefault();
+  document.addEventListener('click',e=>{const a=e.target.closest('a[data-dest]'); if(!a||!a.dataset.none) return; e.preventDefault();
     document.getElementById('dlgt').textContent=a.dataset.dest;
     const none=a.dataset.none; document.getElementById('dlgu').textContent=none?'':a.href; go.hidden=!!none;
     if(!none){go.href=a.href; go.target=a.href.startsWith('mailto:')?'_self':'_blank';}

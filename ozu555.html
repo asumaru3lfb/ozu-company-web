@@ -235,7 +235,7 @@ body::before{background:#fff}
 <script>
 (function(){
   const dlg=document.getElementById('dlg'), go=document.getElementById('dlggo');
-  document.addEventListener('click',e=>{const a=e.target.closest('a[data-dest]'); if(!a) return; e.preventDefault();
+  document.addEventListener('click',e=>{const a=e.target.closest('a[data-dest]'); if(!a||!a.dataset.none) return; e.preventDefault();
     document.getElementById('dlgt').textContent=a.dataset.dest; document.getElementById('dlgu').textContent=a.href;
     go.href=a.href; dlg.hidden=false; go.focus();});
   const close=()=>dlg.hidden=true;
