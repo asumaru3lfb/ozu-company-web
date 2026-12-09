@@ -108,14 +108,17 @@ function eventsFeed(){
       var cardH=function(it,k,wide){return '<button type="button" class="sc'+(wide?' wide':'')+'" data-k="'+k+'"><span class="ph">'+(it.photo?'<img src="'+esc(it.photo)+'" alt="'+esc(it.cap||it.name)+'" loading="lazy">':'')+'</span><span class="t">'+esc(it.name)+'</span></button>'};
       /* ループ：12か月を3周ぶん並べ、まん中の周から見せる。端に近づいたら1周ぶん戻す（見た目は変わらない）。
          月をまたぐもの（11月〜2月など）は、次の周の列にそのままはみ出して描く */
-      var h='',N=3,row0=3,spans=all.map(function(it,k){return [it,k]}).filter(function(x){return x[0].end});
+      var h='',N=3,place=[];
       for(var c=0;c<N;c++){var off=c*12;
         order.forEach(function(m){h+='<p class="mlab'+(m===cm?' now':'')+'" data-c="'+c+'" style="grid-column:'+(col(m)+off)+';grid-row:1">'+m+'月</p>'});
-        order.forEach(function(m){var list=all.map(function(it,k){return [it,k]}).filter(function(x){return x[0].m===m&&!x[0].end});
-          h+='<div class="mcol" style="grid-column:'+(col(m)+off)+';grid-row:2">'+list.map(function(x){return cardH(x[0],x[1])}).join('')+'</div>'});
-        spans.forEach(function(x,n){var it=x[0],a=col(it.m)+off,len=(it.end-it.m+12)%12+1,b=Math.min(a+len,N*12+1);
-          h+='<div class="mspan" style="grid-column:'+a+' / '+b+';grid-row:'+(row0+n)+'">'+cardH(it,x[1],true)+'</div>'});
+        all.forEach(function(it,k){var a=col(it.m)+off,len=it.end?(it.end-it.m+12)%12+1:1;place.push({it:it,k:k,a:a,b:Math.min(a+len,N*12+1)})});
       }
+      /* なるべく上に詰める：左の列から順に、入る中でいちばん上の段に置く（長いものを先に） */
+      place.sort(function(x,y){return x.a-y.a||(y.b-y.a)-(x.b-x.a)});
+      var occ={};
+      place.forEach(function(p){var r=2;for(;;r++){var ok=true;for(var q=p.a;q<p.b;q++)if(occ[r+':'+q]){ok=false;break}if(ok)break}
+        for(var q2=p.a;q2<p.b;q2++)occ[r+':'+q2]=1;
+        h+='<div class="mcell" style="grid-column:'+p.a+' / '+p.b+';grid-row:'+r+'">'+cardH(p.it,p.k,p.b-p.a>1)+'</div>'});
       car.innerHTML='<div class="sgrid" style="grid-template-columns:repeat('+(N*12)+',var(--mw,240px))">'+h+'</div>';
       if(!car.dataset.pop){car.dataset.pop=1;car.addEventListener('click',function(ev){var b=ev.target.closest('.sc');if(b)ozSeasonPop(+b.dataset.k)})}
       var cyc=function(){var a=car.querySelector('.mlab[data-c="0"]'),b=car.querySelector('.mlab[data-c="1"]');return a&&b?b.offsetLeft-a.offsetLeft:0};
