@@ -288,7 +288,9 @@ var today=ymd(jst),limit=ymd(add(jst,14)),M=jst.getMonth()+1;
 var names={1:'朝霧と静かな城下町の季節',2:'雲海の季節',3:'春待ちの季節',4:'大洲城の桜の季節',5:'新緑の季節',6:'鵜飼が開幕する季節',7:'かがり火と川風の季節',8:'いもたきが始まる季節',9:'いもたきと秋の入口',10:'祭りと実りの季節',11:'紅葉と肱川あらしの季節',12:'朝霧の底の年の瀬'};
 document.getElementById('heroSub').textContent=M+'月'+jst.getDate()+'日（'+W[jst.getDay()]+'）　いまは、'+names[M];
 
-var data={events:[]};try{data=JSON.parse(document.getElementById('kyouData').textContent)}catch(x){}
+/* 行事の表示。台帳フィード（ozu-company.js が ?view=events を読む）が届いたら、もう一度呼ばれて描き直す */
+function ozEv(data){
+data=data||{events:[]};data.events=data.events||[];
 var nowEv=data.events.filter(function(e){return e.start<=today&&today<=e.end});
 var soonEv=data.events.filter(function(e){return e.start>today&&e.start<=limit});
 
@@ -322,7 +324,12 @@ for(var k=0;k<21;k++){
   h+='<button type="button" class="'+cls+'"'+(starts[key]?' data-go="ev-'+key+'" aria-label="'+(d.getMonth()+1)+'月'+d.getDate()+'日の行事へ"':' tabindex="-1" aria-hidden="true"')+'>'+lab+'<b>'+d.getDate()+'</b><i></i></button>';
 }
 g.innerHTML=h;
-g.addEventListener('click',function(ev){var b=ev.target.closest('.d.has');if(!b)return;var t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+g.onclick=function(ev){var b=ev.target.closest('.d.has');if(!b)return;var t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})};
+var nl=document.getElementById('nowLine');if(nl){nl.innerHTML='';nl.hidden=true;if(nowEv.length){var na=document.createElement('a');na.href='#today';na.textContent='きょう：'+nowEv[0].title+(nowEv.length>1?' ほか'+(nowEv.length-1)+'件':'')+' ↓';nl.appendChild(na);nl.hidden=false}}
+}
+window.ozRenderEvents=ozEv;
+var data={events:[]};try{data=JSON.parse(document.getElementById('kyouData').textContent)}catch(x){}
+ozEv(data);
 
 // 季節の見どころ：いまの月を先頭に並べ替え、「いま」の札を付ける
 var car=document.getElementById('mcar'),cards=[].slice.call(car.children);
@@ -334,7 +341,7 @@ var cur=car.querySelector('[data-m="'+M+'"] h3');if(cur)cur.insertAdjacentHTML('
 (function(){var c=document.getElementById('mcar');if(!c)return;var t=false;['pointerdown','touchstart','wheel','keydown'].forEach(function(n){c.addEventListener(n,function(){t=true},{passive:true})});function z(){if(!t)c.scrollLeft=0}z();window.addEventListener('load',z);setTimeout(z,800);})();
 </script>
 <script>
-(function(){var L=[].slice.call(document.querySelectorAll('.page-index a'));if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting)L.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id)})})},{rootMargin:'-45% 0px -50% 0px'});L.forEach(function(a){var t=document.querySelector(a.getAttribute('href'));if(t)io.observe(t)})}try{var D=JSON.parse(document.getElementById('kyouData').textContent),n=new Date(),j=new Date(n.getTime()+(n.getTimezoneOffset()+540)*6e4),k=j.getFullYear()+'-'+('0'+(j.getMonth()+1)).slice(-2)+'-'+('0'+j.getDate()).slice(-2),T=D.events.filter(function(e){return e.start<=k&&k<=e.end});if(T.length){var b=document.getElementById('nowLine'),a=document.createElement('a');a.href='#today';a.textContent='きょう：'+T[0].title+(T.length>1?' ほか'+(T.length-1)+'件':'')+' ↓';b.appendChild(a);b.hidden=false}}catch(x){}})();
+(function(){var L=[].slice.call(document.querySelectorAll('.page-index a'));if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting)L.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+x.target.id)})})},{rootMargin:'-45% 0px -50% 0px'});L.forEach(function(a){var t=document.querySelector(a.getAttribute('href'));if(t)io.observe(t)})}})();
 </script>
 <script>
 (function(){

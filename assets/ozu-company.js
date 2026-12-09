@@ -47,6 +47,16 @@ var MB_SEC={
 };
 var MB_AREAS=['城下町（肱南）','大洲地区（城下町の外）','長浜（海）','肱川・河辺（山）','そのほかの市内'];
 var PIN='<svg class="pin" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.6 4.6 0 0 0-4.6 4.6c0 3.4 4.6 8.4 4.6 8.4s4.6-5 4.6-8.4A4.6 4.6 0 0 0 8 1.5zm0 6.3a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4z"/></svg>';
+/* ディスカバー大洲の行事：台帳「イベント」シートから（tools/events-feed.gs）。
+   FEED_URL が空のあいだ、または読めなかったときは、ページに埋め込んだ行事（kyouData）のまま */
+function eventsFeed(){
+  if(!/\/discover\//.test(location.pathname)||typeof window.ozRenderEvents!=='function')return;
+  var url=(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('evtest'))||(FEED_URL?feedUrl('events'):'');
+  if(!url)return;
+  fetch(url,{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+    if(d&&Array.isArray(d.events))window.ozRenderEvents(d);
+  }).catch(function(){});
+}
 function machibitoFeed(){
   var url=(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('feedtest'))||(FEED_URL?feedUrl('machibito'):'people.json');/* FEED_URL が空のあいだは、台帳から書き出した machibito/people.json を読む *//* feedtest はローカル確認用 */
   if(!url||!/\/machibito\//.test(location.pathname))return;
@@ -152,6 +162,7 @@ function ocCar(r){
 }
 ready(function(){
   guideFeed();
+  eventsFeed();
   if(!document.querySelector('link[href*="family=Barlow"]')){var lf=document.createElement('link');lf.rel='stylesheet';lf.href='https://fonts.googleapis.com/css2?family=Barlow:wght@700;800&display=swap';document.head.appendChild(lf)}
   /* 大見出しごとに、その下の中身をひとつのセクションにまとめる（背景を交互に変えて区切りを見せる） */
   var PARENT='.sec:not(:has(h2 i)):not(:has(h2 .no)):not(:has(+ .tl)):not(:has(.es)),.rowh:not(:has(.no)),.ghead,.chh,#todayw';
