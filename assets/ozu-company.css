@@ -1010,3 +1010,4 @@ html body .nowbox > .ev:not(:last-child),html body #tdySoon > .ev:not(:last-chil
 #mcar .sgrid{row-gap:0 !important;grid-auto-rows:4px;align-items:start}
 #mcar .mlab{margin-bottom:14px !important}
 #mcar .mcell{align-self:start}
+#mcar .sgrid{grid-template-rows:auto}
