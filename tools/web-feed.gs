@@ -42,7 +42,7 @@ function doGet(e) {
     bk_saveSnap_(v, out);
   }
   out.updated = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
-  out.v = 11; /* コードの版。サイト側の確認用 */
+  out.v = 12; /* コードの版。サイト側の確認用 */
   if (IMG_ERR_.length) out.warn = IMG_ERR_;
   return json_(out);
 }
@@ -57,18 +57,22 @@ function count_(v, o) {
 /* 必須の項目。条件つきのものは、その条件の行だけ必須 */
 var REQ_ = {
   '情報': function (r) {
-    var need = ['掲載先', 'タイトル', '内容（説明文）'];
-    var to = txt_(r['掲載先']), kind = txt_(r['ディスカバーの分類']);
-    if (to === 'ディスカバー大洲') need.push('ディスカバーの分類');
-    if (to === 'ディスカバー大洲' && kind === 'カレンダー') need.push('開始日');
-    if (to === 'ディスカバー大洲' && kind === '毎月・毎週') need.push('いつ（表示用）');
-    if (to === '関わり方ガイド') need.push('ガイド：通年・単発', 'いつ（表示用）');
+    var need = ['タイトル', '内容（説明文）'];
+    var d = toD_(r), g = toG_(r), kind = txt_(r['ディスカバーの分類']);
+    if (d) need.push('ディスカバーの分類');
+    if (d && kind === 'カレンダー') need.push('開始日');
+    if ((d && kind === '毎月・毎週') || g) need.push('いつ（表示用）');
+    if (g) need.push('ガイド：通年・単発');
     return need;
   },
   '泊まる・歩く・体験する': function () { return ['名前', '説明']; },
   '季節の見どころ': function () { return ['始めの月', '見どころの名前', '説明']; },
   'まちびと': function () { return ['ID', '分類', '肩書き・店名', 'くわしい話（段落は空行で区切る）']; }
 };
+/* 掲載先：「掲載先（ディスカバー大洲）」「掲載先（関わり方ガイド）」の列に丸（○）。両方に丸なら両方に出す */
+function maru_(v) { return v === true || /^[○◯〇●ｏoO✓✔]$|^TRUE$/i.test(txt_(v)); }
+function toD_(r) { return maru_(r['掲載先（ディスカバー大洲）']) || txt_(r['掲載先']) === 'ディスカバー大洲'; }
+function toG_(r) { return maru_(r['掲載先（関わり方ガイド）']) || txt_(r['掲載先']) === '関わり方ガイド'; }
 var IMG_ERR_ = [];
 var IMG_COLS_ = ['画像（GoogleドライブのURL）', '写真（GoogleドライブのURL）'];
 
@@ -131,7 +135,7 @@ function today_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'); }
 
 /* ---------- ディスカバー大洲 ---------- */
 function discover_() {
-  var info = rows_('情報').filter(function (r) { return txt_(r['掲載先']) === 'ディスカバー大洲'; });
+  var info = rows_('情報').filter(toD_);
   var today = today_();
   var until = Utilities.formatDate(new Date(Date.now() + (typeof PUB_WIDE_ !== 'undefined' && PUB_WIDE_ ? 365 : 60) * 864e5), TZ, 'yyyy-MM-dd'); /* 公開ボタンのときは1年先まで（日付の絞り込みはサイト側） */
   var events = [], monthly = [], stay = [];
@@ -177,7 +181,7 @@ function guide_() {
   var today = today_();
   var items = [];
   rows_('情報').forEach(function (r) {
-    if (txt_(r['掲載先']) !== '関わり方ガイド' || !txt_(r['タイトル'])) return;
+    if (!toG_(r) || !txt_(r['タイトル'])) return;
     var yearRound = txt_(r['ガイド：通年・単発']) === '通年';
     var end = day_(r['終了日']) || day_(r['ガイド：締切']);
     var status = txt_(r['ガイド：受付の状態']) || '受付中';
