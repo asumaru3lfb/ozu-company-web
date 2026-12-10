@@ -1019,3 +1019,34 @@ body > .oc-ways{padding-top:40px !important}
 .wrap{padding-bottom:0 !important}
 .wrap > .oc-band:not(#oc):not(:has(~ .oc-band:not(:empty))){padding-bottom:48px !important}
 section.grp:not(#oc):not(:has(~ .grp)),.wrap > .src:last-child,.srcs,.wrap:has(> .credit){padding-bottom:32px !important}
+
+/* ===== ループするカード列（ozu-company.js の mbLoop：まちびと・泊まる歩く体験する） ===== */
+.mbv{overflow:hidden;padding:6px 0 10px}
+.oc-car .loop.loop{display:flex !important;overflow:visible !important;scroll-snap-type:none !important;padding:0 !important;margin:0 !important;width:max-content !important;max-width:none !important;align-items:stretch !important;touch-action:pan-y;user-select:none;will-change:transform}
+.oc-car .loop.loop::after{content:none !important}
+.oc-car .loop.loop > *{flex:0 0 var(--cw) !important;width:var(--cw) !important;max-width:none !important;margin:0 !important;scroll-snap-align:none !important;transition:opacity .6s,transform .6s cubic-bezier(.3,.7,.3,1)}
+.oc-car .loop.loop > .dim{opacity:.35}
+/* 左右の薄いカードは半分の大きさ。真ん中に入ると元の大きさに戻る */
+.oc-car .loop.loop > .dl{transform:scale(.5);transform-origin:100% 50%}
+.oc-car .loop.loop > .dr{transform:scale(.5);transform-origin:0 50%}
+.oc-car .loop.loop.nt > *{transition:none !important}
+.oc-car .loop.loop:not(.looping) > .cl{display:none !important}
+.oc-car .loop.loop img{-webkit-user-drag:none;pointer-events:none}
+
+/* ===== ディスカバー大洲 ===== */
+/* 日付のポップアップ：暗い背景を画面全体に */
+body > .oc-pop.oc-pop{max-width:none !important;width:auto !important;margin:0 !important}
+/* この先2週間：カレンダーはセクションの横幅いっぱい、その下に行事を3列。カードは低く */
+.oc-calrow.oc-calrow{display:block !important}
+.oc-calrow .cal.cal{position:static !important;margin:0 0 20px !important;max-width:none !important}
+#tdySoon.evs{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+@media (max-width:899px){#tdySoon.evs{grid-template-columns:1fr;gap:8px}}
+html body #tdySoon > .ev:nth-child(n){margin:0 !important;padding:12px 14px !important;grid-template-columns:46px 1fr !important;gap:12px !important;align-items:center;border-radius:14px !important}
+#tdySoon > .ev .db{width:46px !important;min-height:0 !important;padding:6px 0 !important}
+#tdySoon > .ev .db b{font-size:20px !important}
+#tdySoon > .ev .db small,#tdySoon > .ev .db span{font-size:10px !important}
+#tdySoon > .ev h3{font-size:14px !important;line-height:1.45 !important}
+#tdySoon > .ev .mt{font-size:12px !important;margin-top:2px !important;line-height:1.5 !important}
+#tdySoon > .empty{grid-column:1 / -1}
+/* 季節の見どころ：画面の端まで見せ、本文の幅の外は薄く */
+.oc-car.wide #mcar{box-sizing:border-box !important;max-width:none !important;-webkit-mask-image:linear-gradient(to right,rgba(0,0,0,.35) var(--fl,0),#000 var(--fl,0),#000 calc(100% - var(--fr,0px)),rgba(0,0,0,.35) calc(100% - var(--fr,0px)));mask-image:linear-gradient(to right,rgba(0,0,0,.35) var(--fl,0),#000 var(--fl,0),#000 calc(100% - var(--fr,0px)),rgba(0,0,0,.35) calc(100% - var(--fr,0px)))}

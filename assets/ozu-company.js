@@ -87,7 +87,7 @@ function eventsFeed(){
     var st=document.getElementById('stay'),rail=st&&st.closest('.oc-band,.wrap').querySelector('.rail');
     if(rail&&d.stay&&d.stay.length){
       rail.innerHTML=d.stay.map(function(s){return '<a class="rc" href="'+esc(s.url||'#')+'" target="_blank" rel="noopener"><div class="ph">'+(s.photo?'<img src="'+esc(s.photo)+'" alt="'+esc(s.title)+'" loading="lazy">':'')+'</div><div class="bd"><h3>'+esc(s.title)+'</h3><p>'+esc(s.note)+'</p><span class="go">'+esc(s.label||'公式')+'</span></div></a>'}).join('');
-      var c=st.querySelector('.cnt');if(c)c.textContent=d.stay.length+'件';rail.dispatchEvent(new Event('scroll'))}
+      var c=st.querySelector('.cnt');if(c)c.textContent=d.stay.length+'件';if(rail._mbBuild)rail._mbBuild();rail.dispatchEvent(new Event('scroll'))}
     var mo=document.getElementById('monthly');
     if(mo&&d.monthly&&d.monthly.length){
       var box=mo.closest('.oc-band')||mo.parentNode;
@@ -213,23 +213,33 @@ function ocCar(r){
   var box=document.createElement('div');box.className='oc-car';r.parentNode.insertBefore(box,r);box.appendChild(r);
   function mk(c,t,l){var b=document.createElement('button');b.type='button';b.className='oc-arw '+c;b.textContent=t;b.setAttribute('aria-label',l);box.appendChild(b);return b}
   var p=mk('prev','＜','前のカードへ'),x=mk('next','＞','次のカードへ');
-  if(r.closest('.mb-sec'))return mbLoop(box,r,p,x);
+  /* まちびと・泊まる歩く体験する：3枚＋左右に薄いカード、自動送り */
+  var band=r.closest('.oc-band');
+  if(r.closest('.mb-sec')||(r.classList.contains('rail')&&band&&band.querySelector('#stay')))return mbLoop(box,r,p,x);
+  if(r.id==='mcar')return mcarWide(box,r,p,x);
   function step(){return Math.max(240,r.clientWidth*0.8)}
   p.onclick=function(){r.scrollBy({left:-step(),behavior:'smooth'})};
   x.onclick=function(){r.scrollBy({left:step(),behavior:'smooth'})};
   function upd(){p.disabled=r.scrollLeft<40;x.disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-40;p.style.visibility=p.disabled?'hidden':'';x.style.visibility=x.disabled?'hidden':''}
   r.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);setTimeout(upd,400);upd();
 }
-/* まちびとのカード：3枚（タブレット2枚・スマホ1枚）を見せ、左右に次のカードを薄く出す。端まで行くと反対側につながる */
+/* 拡大表示（zoom）の中でも画面の左端・横幅を正しく合わせるための倍率 */
+function ocZoom(el){var w=el.getBoundingClientRect().width,o=el.offsetWidth;return o>0&&w>0?w/o:1}
+/* 3枚（タブレット2枚・スマホ1枚）を見せ、左右に次のカードを半分の大きさで薄く出す。端まで行くと反対側につながる。
+   4枚以上のときだけ送れる。中身が差し替わったら r._mbBuild() で作り直す */
 function mbLoop(box,r,p,x){
-  var items=[].slice.call(r.children),L=items.length,K=6,i=0,n=3,cw=0,gap=24,busy=false;
+  var items=[],L=0,K=6,i=0,n=3,cw=0,gap=24,busy=false,all=[],loop=false,area=0,left=0;
   var view=document.createElement('div');view.className='mbv';r.parentNode.insertBefore(view,r);view.appendChild(r);
   r.classList.add('loop');
-  if(L>1){
-    for(var j=K;j>=1;j--){var c=items[((-j)%L+L)%L].cloneNode(true);c.classList.add('cl');c.setAttribute('aria-hidden','true');c.tabIndex=-1;r.insertBefore(c,items[0])}
-    for(j=0;j<K;j++){c=items[j%L].cloneNode(true);c.classList.add('cl');c.setAttribute('aria-hidden','true');c.tabIndex=-1;r.appendChild(c)}
+  function build(){
+    [].slice.call(r.querySelectorAll(':scope > .cl')).forEach(function(c){c.remove()});
+    items=[].slice.call(r.children);L=items.length;i=0;
+    if(L>1){
+      for(var j=K;j>=1;j--){var c=items[((-j)%L+L)%L].cloneNode(true);c.classList.add('cl');c.setAttribute('aria-hidden','true');c.tabIndex=-1;r.insertBefore(c,items[0])}
+      for(j=0;j<K;j++){c=items[j%L].cloneNode(true);c.classList.add('cl');c.setAttribute('aria-hidden','true');c.tabIndex=-1;r.appendChild(c)}
+    }
+    all=[].slice.call(r.children);lay();
   }
-  var all=[].slice.call(r.children),loop=false,area=0,left=0;
   function put(anim){
     r.style.transition=anim?'transform .6s cubic-bezier(.3,.7,.3,1)':'none';
     r.classList.toggle('nt',!anim); /* つなぎ目で戻すときは、カードの拡大・縮小も一瞬で */
@@ -239,13 +249,13 @@ function mbLoop(box,r,p,x){
     if(!anim)void r.offsetWidth;
   }
   function lay(){
-    var vw=document.documentElement.clientWidth,bl=box.getBoundingClientRect().left,bw=box.clientWidth;
+    var z=ocZoom(box),vw=document.documentElement.clientWidth,bl=box.getBoundingClientRect().left/z,bw=box.clientWidth,vwc=vw/z;
     n=vw>=900?3:vw>=600?2:1;gap=vw>=900?24:14;
-    loop=L>=4; /* 左右に送れるのは4人以上のときだけ。3人以下は全員を一度に並べる */
-    if(!loop&&L>n)n=L;
-    area=n===1&&loop?Math.min(bw,vw*0.74):bw;left=n===1&&loop?(vw-area)/2:bl;
+    loop=L>=4; /* 左右に送れるのは4枚以上のときだけ。3枚以下は全部を一度に並べる */
+    if(!loop&&L>n)n=Math.max(L,1);
+    area=n===1&&loop?Math.min(bw,vwc*0.74):bw;left=n===1&&loop?(vwc-area)/2:bl;
     cw=(area-gap*(n-1))/n;
-    view.style.width=vw+'px';view.style.marginLeft=(-bl)+'px';
+    view.style.width=vwc+'px';view.style.marginLeft=(-bl)+'px';
     r.style.setProperty('--cw',cw+'px');r.style.gap=gap+'px';
     if(!loop)i=0; /* 3枚以下は左ぞろえ */
     p.style.visibility=x.style.visibility=loop?'':'hidden';
@@ -260,30 +270,47 @@ function mbLoop(box,r,p,x){
   /* 指やマウスでずらす */
   var sx=null,dx=0,moved=false;
   r.addEventListener('pointerdown',function(e){if(!loop||busy)return;sx=e.clientX;dx=0;moved=false});
-  addEventListener('pointermove',function(e){if(sx===null)return;dx=e.clientX-sx;if(Math.abs(dx)>6){moved=true;r.style.transition='none';r.style.transform='translateX('+(left-((loop?K:0)+i)*(cw+gap)+dx)+'px)'}});
+  addEventListener('pointermove',function(e){if(sx===null)return;dx=(e.clientX-sx)/ocZoom(box);if(Math.abs(dx)>6){moved=true;r.style.transition='none';r.style.transform='translateX('+(left-((loop?K:0)+i)*(cw+gap)+dx)+'px)'}});
   addEventListener('pointerup',function(){if(sx===null)return;sx=null;if(!moved)return;
     var s=Math.round(-dx/(cw+gap));if(!s&&Math.abs(dx)>40)s=dx<0?1:-1;s=Math.max(-n,Math.min(n,s));
     if(s){busy=false;i+=s;put(true);setTimeout(function(){if(i<0||i>=L){i=((i%L)+L)%L;put(false)}},620)}else put(true)});
   /* 薄いカードを押したら、そちらへ動く。ずらした直後のクリックは無視 */
   r.addEventListener('click',function(e){
     if(moved){e.stopPropagation();e.preventDefault();moved=false;return}
-    var c=e.target.closest('.mc');if(!c||!c.classList.contains('dim'))return;
+    var c=e.target;while(c&&c.parentNode!==r)c=c.parentNode;if(!c||!c.classList.contains('dim'))return;
     e.stopPropagation();e.preventDefault();go(all.indexOf(c)<(loop?K:0)+i?-1:1);
   },true);
-  addEventListener('resize',lay);setTimeout(lay,300);lay();
+  addEventListener('resize',lay);setTimeout(lay,300);
+  r._mbBuild=build;build();
   /* 2.5秒ごとに自動で右へ。マウスを乗せている間・指で触っている間・ポップアップを開いている間・画面に見えていない間は止める */
-  var hover=false,seen=false,last=Date.now();
+  var hover=false,last=Date.now();
   box.addEventListener('mouseenter',function(){hover=true});
   box.addEventListener('mouseleave',function(){hover=false;last=Date.now()});
   box.addEventListener('pointerdown',function(){last=Date.now()+3000});
   [p,x].forEach(function(b){b.addEventListener('click',function(){last=Date.now()})});
   var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!calm)setInterval(function(){
-    var b=box.getBoundingClientRect();seen=b.bottom>0&&b.top<innerHeight&&b.height>0;
-    if(!loop||hover||!seen||sx!==null||document.hidden||document.querySelector('.sheet.open'))return;
+    var b=box.getBoundingClientRect(),seen=b.bottom>0&&b.top<innerHeight&&b.height>0;
+    if(!loop||hover||!seen||sx!==null||document.hidden||document.querySelector('.sheet.open,.oc-pop:not([hidden]),.oc-spop:not([hidden])'))return;
     if(Date.now()-last<2500)return;
     last=Date.now();go(1);
   },250);
+}
+/* 季節の見どころ：画面の端まで見せ（本文の外は薄く）、矢印はひと月ぶん（カード1枚ぶん）ずつ */
+function mcarWide(box,r,p,x){
+  function lay(){
+    var z=ocZoom(box),vw=document.documentElement.clientWidth/z,bl=box.getBoundingClientRect().left/z,bw=box.clientWidth,keep=r.scrollLeft;
+    var pr=Math.max(0,vw-bl-bw);
+    r.style.width=vw+'px';r.style.marginLeft=(-bl)+'px';r.style.paddingLeft=bl+'px';r.style.paddingRight=pr+'px';r.style.scrollPaddingLeft=bl+'px';
+    r.style.setProperty('--fl',bl+'px');r.style.setProperty('--fr',pr+'px');
+    r.scrollLeft=keep;
+  }
+  function col(){var a=r.querySelectorAll('.mlab');return a.length>1?a[1].offsetLeft-a[0].offsetLeft:240}
+  /* いまの位置を月の列にそろえてから、ひと月ぶん動かす */
+  function go(d){var c=col(),now=Math.round(r.scrollLeft/c);r.scrollTo({left:(now+d)*c,behavior:'smooth'})}
+  p.onclick=function(){go(-1)};x.onclick=function(){go(1)};
+  box.classList.add('wide');
+  addEventListener('resize',lay);setTimeout(lay,300);lay();
 }
 ready(function(){
   guideFeed();

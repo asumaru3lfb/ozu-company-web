@@ -299,7 +299,7 @@ function card(e,on){
   else if(on){db='<div class="db on"><small>きょう</small><b>'+s.getDate()+'日</b><span>（'+W[s.getDay()]+'）</span></div>'}
   else{db='<div class="db"><small>'+(s.getMonth()+1)+'月</small><b>'+s.getDate()+'</b><span>'+W[s.getDay()]+(e.start!==e.end?'〜'+((en.getMonth()!==s.getMonth())?(en.getMonth()+1)+'/':'')+en.getDate()+'日':'')+'</span></div>'}
   var meta=on?[e.time,e.place].filter(Boolean).join('・'):(e.place||'');/* この先2週間はタイトルと場所だけ */
-  var go=e.apply||e.src,lab='';if(e.apply){lab='申し込み・くわしく'}else{try{var hn=new URL(e.src).hostname;lab=hn.indexOf('visitozu')>=0?'Visit Ozuの案内':hn.indexOf('city.ozu')>=0?'大洲市の案内':''}catch(x){}}/* 主催・問い合わせの名前はボタンに出さない */
+  var go=e.apply||e.src,lab='';if(e.apply){lab='申し込み・くわしく'}else{try{var hn=new URL(e.src).hostname;lab=hn.indexOf('city.ozu')>=0?'大洲市の案内':''}catch(x){}}/* 主催・問い合わせの名前はボタンに出さない */
   var tg=go?'a':'div',hr=go?' href="'+esc(go)+'" target="_blank" rel="noopener"':'';
   return '<'+tg+' class="ev" id="ev-'+e.start+'"'+hr+'>'+db+'<div><h3>'+esc(e.title)+(e.kind==='予定'?'<span class="tag prep">日程は予定</span>':'')+'</h3><p class="mt">'+esc(meta)+'</p>'+(on&&e.note?'<p class="nt">'+esc(e.note)+'</p>':'')+(on&&go&&lab?'<span class="sr">'+esc(lab)+' ↗</span>':'')+'</div></'+tg+'>';
 }
@@ -367,4 +367,4 @@ bg.addEventListener('click',function(){set(mn.hidden);});
 mn.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!mn.hidden){set(false);bg.focus();}});})();
 </script>
-<script src="../assets/ozu-company.js?v=20261210j" defer></script></body></html>
+<script src="../assets/ozu-company.js?v=20261210k" defer></script></body></html>
