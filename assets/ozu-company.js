@@ -47,7 +47,7 @@ function guideFeed(){
     var op=function(it){
       var meta=[['いつ',it.when],['どこで',it.where],['費用',it.fee],['募集元',it.by]].filter(function(m){return m[1]}).map(function(m){return '<li><b>'+m[0]+'</b><span>'+esc(m[1])+'</span></li>'}).join('');
       var art=document.createElement('article');art.className='op oc-fed'+(it.place==='通年'?' oc-year':'');art.dataset.id=it.id||'';
-      art.innerHTML='<div>'+chips(it)+(it.place==='通年'?'<span class="chip ol">通年</span>':'')+'</div><h4>'+esc(it.title)+'</h4>'+(it.desc?'<p>'+esc(it.desc)+'</p>':'')+(meta?'<ul class="meta">'+meta+'</ul>':'')+(it.url?'<a class="apply" href="'+esc(it.url)+'" target="_blank" rel="noopener"><span>'+(it.status==='受付中'?'申し込む':'くわしい案内')+'</span></a>':'');
+      art.innerHTML='<div>'+chips(it)+(it.place==='通年'?'<span class="chip ol">通年</span>':'')+'</div><h4>'+esc(it.title)+'</h4>'+(it.desc?'<p>'+esc(it.desc)+'</p>':'')+(meta?'<ul class="meta">'+meta+'</ul>':'')+(it.url?'<a class="apply" href="'+esc(it.url)+'" target="_blank" rel="noopener"><span>'+'詳しくはこちら'+'</span></a>':'');
       return art};
     /* いま参加できること：単発（締切の近い順）→ 通年 */
     var td=new Date(Date.now()+9*36e5).toISOString().slice(0,10);items.forEach(function(i){if(i.place==='いま'&&i.until&&i.until<td){i.place='これまで';i.status='募集は終了'}});/* 公開したあとに締切を過ぎたもの */
