@@ -1,0 +1,7 @@
+name = "ozu-company"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "OZU_SITE"
+id = "b6fb5624b7bf4a67b577888408f51626"

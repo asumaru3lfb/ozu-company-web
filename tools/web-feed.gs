@@ -42,7 +42,7 @@ function doGet(e) {
     bk_saveSnap_(v, out);
   }
   out.updated = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
-  out.v = 6; /* コードの版。サイト側の確認用 */
+  out.v = 7; /* コードの版。サイト側の確認用 */
   if (IMG_ERR_.length) out.warn = IMG_ERR_;
   return json_(out);
 }
@@ -131,7 +131,7 @@ function today_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'); }
 function discover_() {
   var info = rows_('情報').filter(function (r) { return txt_(r['掲載先']) === 'ディスカバー大洲'; });
   var today = today_();
-  var until = Utilities.formatDate(new Date(Date.now() + 60 * 864e5), TZ, 'yyyy-MM-dd');
+  var until = Utilities.formatDate(new Date(Date.now() + (typeof PUB_WIDE_ !== 'undefined' && PUB_WIDE_ ? 365 : 60) * 864e5), TZ, 'yyyy-MM-dd'); /* 公開ボタンのときは1年先まで（日付の絞り込みはサイト側） */
   var events = [], monthly = [], stay = [];
   info.forEach(function (r) {
     var kind = txt_(r['ディスカバーの分類']), title = txt_(r['タイトル']);
@@ -188,7 +188,7 @@ function guide_() {
       desc: txt_(r['内容（説明文）']), when: txt_(r['いつ（表示用）']), where: txt_(r['場所']),
       fee: txt_(r['料金']), by: txt_(r['主催・問い合わせ']), url: url_(r['申し込み・くわしい案内のURL']),
       tags: txt_(r['タグ（カンマ区切り）']).split(/[,、]/).map(function (s) { return s.trim(); }).filter(String),
-      photo: img_(r['画像（GoogleドライブのURL）']), start: day_(r['開始日']), deadline: day_(r['ガイド：締切'])
+      photo: img_(r['画像（GoogleドライブのURL）']), start: day_(r['開始日']), deadline: day_(r['ガイド：締切']), until: yearRound ? '' : end
     });
   });
   items.sort(function (a, b) { return (b.start || '') < (a.start || '') ? -1 : 1; });

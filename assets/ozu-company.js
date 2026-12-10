@@ -50,6 +50,7 @@ function guideFeed(){
       art.innerHTML='<div>'+chips(it)+(it.place==='通年'?'<span class="chip ol">通年</span>':'')+'</div><h4>'+esc(it.title)+'</h4>'+(it.desc?'<p>'+esc(it.desc)+'</p>':'')+(meta?'<ul class="meta">'+meta+'</ul>':'')+(it.url?'<a class="apply" href="'+esc(it.url)+'" target="_blank" rel="noopener"><span>'+(it.status==='受付中'?'申し込む':'くわしい案内')+'</span></a>':'');
       return art};
     /* いま参加できること：単発（締切の近い順）→ 通年 */
+    var td=new Date(Date.now()+9*36e5).toISOString().slice(0,10);items.forEach(function(i){if(i.place==='いま'&&i.until&&i.until<td){i.place='これまで';i.status='募集は終了'}});/* 公開したあとに締切を過ぎたもの */
     var now=items.filter(function(i){return i.place==='いま'}).sort(function(a,b){return (a.deadline||a.start||'9')<(b.deadline||b.start||'9')?-1:1});
     var year=items.filter(function(i){return i.place==='通年'});
     if(sh){var last=sh,nt=sh.nextElementSibling;if(nt&&nt.matches('p.note'))last=nt;
