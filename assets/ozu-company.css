@@ -1057,3 +1057,12 @@ html body #tdySoon > .ev:nth-child(n){margin:0 !important;padding:12px 14px !imp
 #tdySoon > .ev .db.rng{gap:1px}
 #tdySoon > .ev .db.rng span{font-size:13px !important;font-weight:700;color:var(--oc-navy,#004896) !important;line-height:1.3}
 #tdySoon > .ev .db.rng small{font-size:10px !important;line-height:1.3}
+/* この先2週間：日付はカードの左上に半分はみ出す黄色い丸。文字は丸の右から */
+html body #tdySoon.evs{padding-top:22px;row-gap:34px}
+html body #tdySoon > .ev:nth-child(n):nth-child(n){display:block !important;position:relative;overflow:visible !important;padding:16px 18px 16px 58px !important;min-height:64px}
+html body #tdySoon > .ev .db.db{position:absolute;top:-22px;left:-14px;width:62px !important;height:62px;min-height:0 !important;padding:0 !important;border-radius:50% !important;background:var(--oc-yellow,#ffc91f) !important;color:var(--oc-navy,#004896) !important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 2px 6px rgba(0,40,90,.15)}
+html body #tdySoon > .ev .db.one b{font-size:16px !important;font-weight:800;line-height:1;color:var(--oc-navy,#004896) !important}
+html body #tdySoon > .ev .db.rng{width:66px !important;height:66px;top:-24px;left:-16px}
+html body #tdySoon > .ev .db.rng span{font-size:12px !important;line-height:1.15}
+html body #tdySoon > .ev .db.rng small{font-size:9.5px !important;line-height:1.15;color:var(--oc-navy,#004896) !important}
+html body #tdySoon > .ev h3{margin:0 !important}
