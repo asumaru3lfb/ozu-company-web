@@ -362,7 +362,7 @@ ready(function(){
   if(page==='seido'){
     qa('a[href="../discover/#stay"]').forEach(drop);
     qa('a[href="../guide/#now"]').slice(1).forEach(drop);
-    qa('a[href="../discover/"]').slice(1).forEach(drop);
+    qa('a[href="../discover/"]').filter(function(a){return !a.closest('.oc-ways,.oc-hd,.oc-foot')}).slice(1).forEach(drop);/* フッターの「ディスカバー大洲」は残す */
     qa('a.uc.solo').forEach(function(e){e.remove()});
     qa('a[href="../data/#done"],a[href="../machibito/#g-shop"]').forEach(drop);
   }
