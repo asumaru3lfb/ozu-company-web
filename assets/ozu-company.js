@@ -239,14 +239,15 @@ function mbLoop(box,r,p,x){
   function lay(){
     var vw=document.documentElement.clientWidth,bl=box.getBoundingClientRect().left,bw=box.clientWidth;
     n=vw>=900?3:vw>=600?2:1;gap=vw>=900?24:14;
-    loop=L>n;
-    area=n===1?Math.min(bw,vw*0.74):bw;left=n===1?(vw-area)/2:bl;
+    loop=L>=4; /* 左右に送れるのは4人以上のときだけ。3人以下は全員を一度に並べる */
+    if(!loop&&L>n)n=L;
+    area=n===1&&loop?Math.min(bw,vw*0.74):bw;left=n===1&&loop?(vw-area)/2:bl;
     cw=(area-gap*(n-1))/n;
     view.style.width=vw+'px';view.style.marginLeft=(-bl)+'px';
     r.style.setProperty('--cw',cw+'px');r.style.gap=gap+'px';
     if(!loop){i=0;if(L<n)left+= (area-(L*cw+(L-1)*gap))/2}
     p.style.visibility=x.style.visibility=loop?'':'hidden';
-    all.forEach(function(c){if(c.classList.contains('cl'))c.style.display=loop?'':'none'});
+    r.classList.toggle('looping',loop);
     put(false);
   }
   function go(d){

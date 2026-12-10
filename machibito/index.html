@@ -38,6 +38,7 @@ footer{font-size:11px;color:var(--sub);text-align:center;padding:14px 18px 30px;
 .car.loop::after{content:none}
 .car.loop > .mc{flex:0 0 var(--cw) !important;width:var(--cw) !important;transition:opacity .35s}
 .car.loop > .mc.dim{opacity:.35}
+.car.loop:not(.looping) > .mc.cl{display:none !important}
 .car.loop img{-webkit-user-drag:none;pointer-events:none}
 .pc{flex:none;width:58%;scroll-snap-align:start;appearance:none;border:0;background:none;padding:0;margin:0;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
 .pc img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;border-radius:10px}
@@ -253,4 +254,4 @@ bg.addEventListener('click',function(){set(mn.hidden);});
 mn.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!mn.hidden){set(false);bg.focus();}});})();
 </script>
-<script src="../assets/ozu-company.js?v=20261210g" defer></script></body></html>
+<script src="../assets/ozu-company.js?v=20261210i" defer></script></body></html>
