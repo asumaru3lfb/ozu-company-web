@@ -217,7 +217,7 @@ function ocCar(r){
   var p=mk('prev','＜','前のカードへ'),x=mk('next','＞','次のカードへ');
   /* まちびと・泊まる歩く体験する・これまでにあった手伝い：3枚＋左右に薄いカード、自動送り */
   var band=r.closest('.oc-band');
-  if(r.closest('.mb-sec')||(r.classList.contains('rail')&&band&&band.querySelector('#stay'))||box.matches('#past ~ .oc-car'))return mbLoop(box,r,p,x);
+  if(r.closest('.mb-sec')||(r.classList.contains('rail')&&band&&band.querySelector('#stay'))||box.matches('#past ~ .oc-car')||(band&&band.querySelector('#jirei')&&r.classList.contains('car')))return mbLoop(box,r,p,x);
   if(r.id==='mcar')return mcarWide(box,r,p,x);
   function step(){return Math.max(240,r.clientWidth*0.8)}
   p.onclick=function(){r.scrollBy({left:-step(),behavior:'smooth'})};
