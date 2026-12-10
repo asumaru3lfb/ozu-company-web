@@ -22,7 +22,7 @@ var DF_SHEETS = [
   { sheet: '情報', folder: '情報', title: ['タイトル'], img: '画像（GoogleドライブのURL）' },
   { sheet: '泊まる・歩く・体験する', folder: '泊まる・歩く・体験する', title: ['名前'], img: '画像（GoogleドライブのURL）' },
   { sheet: '季節の見どころ', folder: '季節の見どころ', title: ['見どころの名前'], img: '写真（GoogleドライブのURL）' },
-  { sheet: 'まちびと', folder: 'まちびとファイル', title: ['名前', '肩書き・店名'], img: '写真（GoogleドライブのURL）' }
+  { sheet: 'まちびと', folder: 'まちびとファイル', title: ['名前', '肩書き・店名'], img: '' } /* 写真は画像フォルダだけ */
 ];
 var DF_COL = '画像フォルダ';
 

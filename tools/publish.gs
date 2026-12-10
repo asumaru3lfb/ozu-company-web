@@ -47,22 +47,26 @@ function 公開する() {
   /* 2. 画像を写す（まだ Cloudflare にないものだけ） */
   var have = {};
   pub_post_(key, { action: 'list' }).ids.forEach(function (id) { have[id] = true; });
-  var ids = {};
+  /* 画像の名前は「ドライブのID-更新日時」。同じファイルを上書きしても、新しい画像として写る */
+  var ids = {}, ver = {};
   PUB_VIEWS.forEach(function (v) { pub_walk_(data[v], function (id) { ids[id] = true; }); });
-  var todo = Object.keys(ids).filter(function (id) { return !have[id]; });
+  Object.keys(ids).forEach(function (id) {
+    try { var f = DriveApp.getFileById(id); ver[id] = id + '-' + f.getLastUpdated().getTime().toString(36); } catch (e) { ver[id] = id; }
+  });
+  var todo = Object.keys(ids).filter(function (id) { return !have[ver[id]]; });
   var sent = 0, failed = [], timeUp = false;
   for (var i = 0; i < todo.length; i++) {
     if (Date.now() - t0 > PUB_LIMIT_MS) { timeUp = true; break; }
     try {
       var blob = pub_image_(todo[i]);
-      pub_post_(key, { action: 'img', id: todo[i], type: blob.getContentType(), b64: Utilities.base64Encode(blob.getBytes()) });
-      have[todo[i]] = true; sent++;
+      pub_post_(key, { action: 'img', id: ver[todo[i]], type: blob.getContentType(), b64: Utilities.base64Encode(blob.getBytes()) });
+      have[ver[todo[i]]] = true; sent++;
     } catch (e) { failed.push(todo[i]); }
   }
 
   /* 3. 画像のURLを Cloudflare のものに置きかえて、データを出す（まだ写せていない画像はドライブのまま） */
   PUB_VIEWS.forEach(function (v) {
-    pub_walk_(data[v], function (id) { return have[id] ? PUB_SITE + '/img/' + id : null; });
+    pub_walk_(data[v], function (id) { return have[ver[id]] ? PUB_SITE + '/img/' + ver[id] : null; });
     data[v].updated = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
     pub_post_(key, { action: 'feed', view: v, data: data[v] });
   });

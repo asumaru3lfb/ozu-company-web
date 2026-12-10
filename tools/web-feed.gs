@@ -42,7 +42,7 @@ function doGet(e) {
     bk_saveSnap_(v, out);
   }
   out.updated = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
-  out.v = 7; /* コードの版。サイト側の確認用 */
+  out.v = 8; /* コードの版。サイト側の確認用 */
   if (IMG_ERR_.length) out.warn = IMG_ERR_;
   return json_(out);
 }
@@ -103,11 +103,13 @@ function folderImg_(link) {
     while (it.hasNext()) {
       var f = it.next();
       if (!/^image\//.test(f.getMimeType()) || f.isTrashed()) continue;
-      if (!best || f.getLastUpdated() > best.getLastUpdated()) best = f;
+      if (!best || fileTime_(f) > fileTime_(best)) best = f;
     }
     return best ? 'https://drive.google.com/file/d/' + best.getId() + '/view' : '';
   } catch (e) { IMG_ERR_.push(String(e.message || e)); return ''; }
 }
+/* 入れた日と更新日の新しいほう（古い写真を後から入れても、それを選ぶ） */
+function fileTime_(f) { return Math.max(f.getDateCreated().getTime(), f.getLastUpdated().getTime()); }
 function txt_(v) { return String(v == null ? '' : v).trim(); }
 function day_(v) {
   if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd');
@@ -203,7 +205,7 @@ function machibito_() {
       tag: txt_(r['札（Uターンなど）']), quote: txt_(r['ひとこと']), intro: txt_(r['紹介文']),
       long: txt_(r['くわしい話（段落は空行で区切る）']), line: '', place: txt_(r['会える場所']),
       hours: txt_(r['営業日・営業時間']), closed: txt_(r['定休日（例：火,水）']).split(/[,、・]/).map(function (s) { return s.trim(); }).filter(String),
-      url: url_(r['紹介記事のURL']), photo: img_(r['写真（GoogleドライブのURL）']), credit: txt_(r['写真のクレジット']),
+      url: url_(r['紹介記事のURL']), photo: img_(folderImg_(r['画像フォルダ'])) /* 写真は画像フォルダのいちばん新しい画像だけ */, credit: txt_(r['写真のクレジット']),
       photoIsShop: r['写真はお店'] === true, order: Number(r['並び順']) || 999
     };
   });
