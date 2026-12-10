@@ -22,7 +22,8 @@
  *  - 必須の項目（台帳で薄い黄色の列）がひとつでも空の行は出さない（REQ_ を参照）
  *  - 画像の列が空なら、その行の「画像フォルダ」に入っている画像（いちばん新しいもの）を使う
  *  - 画像の列に Googleドライブの共有リンクを貼ると、表示用の画像URLに直して出す
- *  - メモ・情報源・元URLなどの内部の列は外に出さない
+ *  - 情報源などの内部の列は外に出さない
+ *  - 「情報」の写真も、行ごとの画像フォルダのいちばん新しい画像
  */
 var TZ = 'Asia/Tokyo';
 
@@ -42,7 +43,7 @@ function doGet(e) {
     bk_saveSnap_(v, out);
   }
   out.updated = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
-  out.v = 12; /* コードの版。サイト側の確認用 */
+  out.v = 13; /* コードの版。サイト側の確認用 */
   if (IMG_ERR_.length) out.warn = IMG_ERR_;
   return json_(out);
 }
@@ -145,9 +146,9 @@ function discover_() {
     var note = txt_(r['内容（説明文）']).replace(/\s+/g, ' ');
     var link = url_(r['申し込み・くわしい案内のURL']);
     if (kind === '毎月・毎週') {
-      monthly.push({ title: title, when: txt_(r['いつ（表示用）']), place: txt_(r['場所']), fee: txt_(r['料金']), note: note, url: link, photo: img_(r['画像（GoogleドライブのURL）']) });
+      monthly.push({ title: title, when: txt_(r['いつ（表示用）']), place: txt_(r['場所']), fee: txt_(r['料金']), note: note, url: link, photo: img_(folderImg_(r['画像フォルダ'])) });
     } else if (kind === '泊まる・歩く・体験する') {
-      stay.push({ order: 0, title: title, note: note, url: link, label: '公式', photo: img_(r['画像（GoogleドライブのURL）']) });
+      stay.push({ order: 0, title: title, note: note, url: link, label: '公式', photo: img_(folderImg_(r['画像フォルダ'])) });
     } else {
       var start = day_(r['開始日']); if (!start) return;
       var end = day_(r['終了日']) || start; if (end < start) end = start;
@@ -183,7 +184,7 @@ function guide_() {
   rows_('情報').forEach(function (r) {
     if (!toG_(r) || !txt_(r['タイトル'])) return;
     var yearRound = txt_(r['ガイド：通年・単発']) === '通年';
-    var end = day_(r['終了日']) || day_(r['ガイド：締切']);
+    var end = day_(r['終了日']);
     var status = txt_(r['ガイド：受付の状態']) || '受付中';
     var place;
     if (yearRound) place = '通年';
@@ -194,7 +195,7 @@ function guide_() {
       desc: txt_(r['内容（説明文）']), when: txt_(r['いつ（表示用）']), where: txt_(r['場所']),
       fee: txt_(r['料金']), by: txt_(r['主催・問い合わせ']), url: url_(r['申し込み・くわしい案内のURL']),
       tags: txt_(r['タグ（カンマ区切り）']).split(/[,、]/).map(function (s) { return s.trim(); }).filter(String),
-      photo: img_(r['画像（GoogleドライブのURL）']), start: day_(r['開始日']), deadline: day_(r['ガイド：締切']), until: yearRound ? '' : end
+      photo: img_(folderImg_(r['画像フォルダ'])), start: day_(r['開始日']), deadline: '', until: yearRound ? '' : end
     });
   });
   items.sort(function (a, b) { return (b.start || '') < (a.start || '') ? -1 : 1; });

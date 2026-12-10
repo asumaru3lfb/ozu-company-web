@@ -80,12 +80,8 @@ function se_sync() {
         'いつ（表示用）': guide ? txt_(S(r, 'ガイド：いつ')) : '',
         '申し込み・くわしい案内のURL': guide && url_(S(r, 'ガイド：申し込みURL')) ? url_(S(r, 'ガイド：申し込みURL')) : link,
         'ガイド：受付の状態': guide ? txt_(S(r, 'ガイド：受付の状態')) : '',
-        'ガイド：締切': guide ? day_(S(r, 'ガイド：締切日')) : '',
         'タグ（カンマ区切り）': guide ? txt_(S(r, 'ガイド：札')) : '',
-        '画像（GoogleドライブのURL）': guide ? txt_(S(r, 'ガイド：写真URL')) : '',
         '情報源': 'イベント発信台帳（' + txt_(S(r, '情報源')) + '）',
-        '元URL': txt_(S(r, '元URL')),
-        'メモ': txt_(S(r, 'メモ')),
         '掲載しない': true
       };
       var vals = dh.map(function (h) { return h in o ? o[h] : ''; });
