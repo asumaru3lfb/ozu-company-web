@@ -42,7 +42,7 @@ function doGet(e) {
     bk_saveSnap_(v, out);
   }
   out.updated = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
-  out.v = 10; /* コードの版。サイト側の確認用 */
+  out.v = 11; /* コードの版。サイト側の確認用 */
   if (IMG_ERR_.length) out.warn = IMG_ERR_;
   return json_(out);
 }
@@ -65,7 +65,7 @@ var REQ_ = {
     if (to === '関わり方ガイド') need.push('ガイド：通年・単発', 'いつ（表示用）');
     return need;
   },
-  '泊まる・歩く・体験する': function () { return ['名前', '説明', '画像（GoogleドライブのURL）']; },
+  '泊まる・歩く・体験する': function () { return ['名前', '説明']; },
   '季節の見どころ': function () { return ['始めの月', '見どころの名前', '説明']; },
   'まちびと': function () { return ['ID', '分類', '肩書き・店名', 'くわしい話（段落は空行で区切る）']; }
 };
@@ -155,7 +155,7 @@ function discover_() {
   events.sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
   rows_('泊まる・歩く・体験する').forEach(function (r) {
     if (!txt_(r['名前'])) return;
-    stay.push({ order: Number(r['並び順']) || 99, title: txt_(r['名前']), note: txt_(r['説明']), url: url_(r['リンクURL']), label: txt_(r['リンクの文字']) || '公式', photo: img_(r['画像（GoogleドライブのURL）']) });
+    stay.push({ order: Number(r['並び順']) || 99, title: txt_(r['名前']), note: txt_(r['説明']), url: url_(r['リンクURL']), label: txt_(r['リンクの文字']) || '公式', photo: img_(folderImg_(r['画像フォルダ'])) /* 写真は画像フォルダのいちばん新しい画像だけ */ });
   });
   stay.sort(function (a, b) { return a.order - b.order; });
   var months = {};
