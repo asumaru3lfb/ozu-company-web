@@ -268,6 +268,19 @@ function mbLoop(box,r,p,x){
     e.stopPropagation();e.preventDefault();go(all.indexOf(c)<(loop?K:0)+i?-1:1);
   },true);
   addEventListener('resize',lay);setTimeout(lay,300);lay();
+  /* 1.5秒ごとに自動で右へ。マウスを乗せている間・指で触っている間・ポップアップを開いている間・画面に見えていない間は止める */
+  var hover=false,seen=false,last=Date.now();
+  box.addEventListener('mouseenter',function(){hover=true});
+  box.addEventListener('mouseleave',function(){hover=false;last=Date.now()});
+  box.addEventListener('pointerdown',function(){last=Date.now()+3000});
+  [p,x].forEach(function(b){b.addEventListener('click',function(){last=Date.now()})});
+  var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!calm)setInterval(function(){
+    var b=box.getBoundingClientRect();seen=b.bottom>0&&b.top<innerHeight&&b.height>0;
+    if(!loop||hover||!seen||sx!==null||document.hidden||document.querySelector('.sheet.open'))return;
+    if(Date.now()-last<1500)return;
+    last=Date.now();go(1);
+  },250);
 }
 ready(function(){
   guideFeed();
