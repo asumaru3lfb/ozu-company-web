@@ -4,8 +4,8 @@ export async function onRequestGet({ request, env }) {
   if (!/^(discover|guide|machibito)$/.test(view)) return json({ error: 'view が正しくありません' }, 400);
   const body = await env.OZU_SITE.get('feed:' + view);
   if (!body) return json({ error: 'まだ公開されていません' }, 404);
-  return new Response(body, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60' } });
+  return new Response(body, { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60', 'access-control-allow-origin': '*' } });
 }
 function json(o, status) {
-  return new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+  return new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'access-control-allow-origin': '*' } });
 }

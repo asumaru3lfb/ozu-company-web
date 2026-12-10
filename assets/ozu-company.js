@@ -5,7 +5,7 @@ function ready(f){document.readyState!=='loading'?f():document.addEventListener(
    WEB_FEED_URL … 大洲カンパニーWEB 掲載台帳（ディスカバー大洲・まちびと・関わり方ガイドを1つで管理）の Code.gs（tools/web-feed.gs）の …/exec
    空のあいだは何もしない（HTMLに書いてある今の内容が出る）。
    ローカル確認：?feedtest=（JSONのURL）で差し替えられる */
-var WEB_FEED_URL='/api/feed';/* 台帳の「サイト公開 → 公開する」で Cloudflare に置いた内容を読む（tools/publish.gs） */
+var WEB_FEED_URL='https://ozu-company.pages.dev/api/feed';/* 台帳の「サイト公開 → 公開する」で Cloudflare に置いた内容を読む（tools/publish.gs） */
 var FEED_URL=WEB_FEED_URL;
 function feedUrl(view){var t=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('feedtest');if(t)return t;return WEB_FEED_URL?WEB_FEED_URL+(WEB_FEED_URL.indexOf('?')<0?'?':'&')+'view='+view:''}
 function escH(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML}
