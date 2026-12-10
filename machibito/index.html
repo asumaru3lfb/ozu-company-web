@@ -32,6 +32,13 @@ footer{font-size:11px;color:var(--sub);text-align:center;padding:14px 18px 30px;
 .car{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:18px;padding:0 18px 2px;margin:0 -18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .car::-webkit-scrollbar{display:none}
 .car::after{content:"";flex:0 0 6px}
+/* 上はメインビジュアル、下はフッターまで帯の色をつなげる（白いすき間を出さない） */
+body > .hero{margin-bottom:0 !important;position:relative;z-index:2}
+body > .wrap{padding-top:0 !important}
+.wrap > .oc-band.mb-first{margin-top:0 !important}
+.oc-band.mb-first::before{top:-120px !important;clip-path:polygon(0 0,100% 0,100% 100%,0 calc(100% - 40px)) !important}
+.oc-band.mb-last::before{bottom:-1px !important;clip-path:polygon(0 0,100% 40px,100% 100%,0 100%) !important}
+.oc-band.mb-first.mb-last::before{clip-path:none !important}
 /* 見出しと説明文のあいだ（これまでの半分） */
 .oc-band:not(#oc).mb-sec > .rowh:first-child{margin-bottom:0 !important}
 .oc-band:not(#oc).mb-sec > .rowh:first-child + .rowl{margin-top:20px !important}
@@ -249,4 +256,4 @@ bg.addEventListener('click',function(){set(mn.hidden);});
 mn.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!mn.hidden){set(false);bg.focus();}});})();
 </script>
-<script src="../assets/ozu-company.js?v=20261210k" defer></script></body></html>
+<script src="../assets/ozu-company.js?v=20261210l" defer></script></body></html>

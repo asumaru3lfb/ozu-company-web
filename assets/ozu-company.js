@@ -179,6 +179,8 @@ function renderMachibito(ps){
   });
   var first=bands[0];
   bands.forEach(function(b){parent.insertBefore(b,meetBand)});
+  /* いちばん上と下の帯は、メインビジュアル・フッターまで切らずにつなげる（斜めにしない） */
+  if(bands.length){bands[0].classList.add('mb-first');bands[bands.length-1].classList.add('mb-last')}
   /* 上のメニューと「このページの中」 */
   var jump=document.getElementById('jump');
   if(jump)jump.innerHTML=Object.keys(MB_SEC).filter(function(s){return ps.some(function(p){return p.section===s})}).map(function(s){

@@ -187,7 +187,6 @@ details img{display:block;width:calc(100% - 24px);margin:0 12px 12px;aspect-rati
 <p class="cal-l"><i></i>行事が始まる日。押すとその行事へ</p>
 </div>
 <div id="tdySoon" class="evs"></div>
-<p class="note" id="tdyNote">大洲市・Visit Ozu で日付を確かめた行事を載せています。お出かけの前に、各行事の案内で最新の情報をご確認ください。</p>
 <script type="application/json" id="kyouData">
 {
 "checked": "2026-09-28",
@@ -297,7 +296,8 @@ function card(e,on){
   var s=pd(e.start),en=pd(e.end),db;
   if(on&&e.start!==e.end){db='<div class="db on"><small>開催中</small><b>〜'+(en.getMonth()+1)+'/'+en.getDate()+'</b><span>まで</span></div>'}
   else if(on){db='<div class="db on"><small>きょう</small><b>'+s.getDate()+'日</b><span>（'+W[s.getDay()]+'）</span></div>'}
-  else{db='<div class="db"><small>'+(s.getMonth()+1)+'月</small><b>'+s.getDate()+'</b><span>'+W[s.getDay()]+(e.start!==e.end?'〜'+((en.getMonth()!==s.getMonth())?(en.getMonth()+1)+'/':'')+en.getDate()+'日':'')+'</span></div>'}
+  else if(e.start!==e.end){db='<div class="db rng"><span>'+(s.getMonth()+1)+'/'+s.getDate()+'</span><small>から</small><span>'+(en.getMonth()+1)+'/'+en.getDate()+'</span></div>'}/* 数日にまたがる：上に始まり、まん中に「から」、下に終わり。曜日は出さない */
+  else{db='<div class="db one"><b>'+(s.getMonth()+1)+'/'+s.getDate()+'</b></div>'}/* 1日だけ：「12/13」 */
   var meta=on?[e.time,e.place].filter(Boolean).join('・'):(e.place||'');/* この先2週間はタイトルと場所だけ */
   var go=e.apply||e.src,lab='';if(e.apply){lab='申し込み・くわしく'}else{try{var hn=new URL(e.src).hostname;lab=hn.indexOf('city.ozu')>=0?'大洲市の案内':''}catch(x){}}/* 主催・問い合わせの名前はボタンに出さない */
   var tg=go?'a':'div',hr=go?' href="'+esc(go)+'" target="_blank" rel="noopener"':'';
@@ -367,4 +367,4 @@ bg.addEventListener('click',function(){set(mn.hidden);});
 mn.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!mn.hidden){set(false);bg.focus();}});})();
 </script>
-<script src="../assets/ozu-company.js?v=20261210k" defer></script></body></html>
+<script src="../assets/ozu-company.js?v=20261210l" defer></script></body></html>
