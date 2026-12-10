@@ -195,21 +195,13 @@ function renderMachibito(ps){
       (p.photo?'<img src="'+esc(img(p.photo))+'" alt="'+esc(who(p))+'">':'')+'<div class="in">'+(p.name?'<p class="r">'+esc(p.role)+'</p><h2>'+esc(who(p))+'</h2>':'<h2>'+esc(p.role)+'</h2>')+
       (p.quote?'<p class="c">「'+esc(p.quote)+'」</p>':'')+body+
       (p.place?'<p class="w">'+PIN+'会える場所：'+esc(p.place)+'</p>':'')+
-      (p.hours?'<p class="hrs"><b>営業日・営業時間</b>'+esc(p.hours).replace(/\n/g,'<br>')+'</p>':'')+
-      (p.url?'<p class="from"><a href="'+esc(p.url)+'" target="_blank" rel="noopener">紹介記事を読む</a></p>':'')+
+      ((p.links||[]).length?'<ul class="mb-links">'+p.links.map(function(l){return '<li><a href="'+esc(l.url)+'" target="_blank" rel="noopener">'+esc(l.text||l.url)+' ↗</a></li>'}).join('')+'</ul>':'')+
       '<button class="back" type="button" onclick="closeP()">一覧に戻る</button></div>';
     document.body.appendChild(s);
   });
-  document.addEventListener('click',function(e){var c=e.target.closest('.mb-sec .mc,#today .mc[data-id]');if(c&&window.openP)openP(c.dataset.id)});
-  /* きょう開いている店：営業時間か定休日がある人から作る */
-  var tb=document.getElementById('today'),tw=document.getElementById('todayw');
-  if(tb&&tw){
-    var t=new Date(),W='日月火水木金土'[t.getDay()];
-    var open=ps.filter(function(p){return (p.hours||p.closed.length)&&p.closed.indexOf(W)<0});
-    tb.innerHTML=open.map(function(p){var ph=img(p.photo);return '<button class="mc" type="button" data-id="'+esc(p.id)+'"><div class="ph">'+(ph?'<img src="'+esc(ph)+'" alt="" loading="lazy">':'')+'</div><p class="n">'+esc(p.name?p.role:p.role)+'</p><p class="r">'+esc(p.place)+'</p><p class="o">'+(p.hours?'きょう '+esc(p.hours.split('\n')[0]):'')+'</p></button>'}).join('');
-    var tn=document.getElementById('todayn');if(tn)tn.textContent=open.length+'軒';
-    tw.style.display=open.length?'':'none';
-  }
+  document.addEventListener('click',function(e){var c=e.target.closest('.mb-sec .mc');if(c&&window.openP)openP(c.dataset.id)});
+  /* 営業時間の列はやめたので「きょう開いている店」は出さない */
+  var tw=document.getElementById('todayw');if(tw)tw.remove();
   bands.forEach(function(b){b.querySelectorAll('.car').forEach(ocCar)});
   if(tb&&!tb.closest('.oc-car'))ocCar(tb);
   /* 他のページから #g-shop や #p1 で来たとき */

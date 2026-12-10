@@ -42,7 +42,7 @@ function doGet(e) {
     bk_saveSnap_(v, out);
   }
   out.updated = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
-  out.v = 9; /* コードの版。サイト側の確認用 */
+  out.v = 10; /* コードの版。サイト側の確認用 */
   if (IMG_ERR_.length) out.warn = IMG_ERR_;
   return json_(out);
 }
@@ -204,8 +204,10 @@ function machibito_() {
       id: txt_(r['ID']), section: txt_(r['分類']), name: txt_(r['名前']), role: txt_(r['肩書き・店名']),
       quote: txt_(r['ひとこと']),
       long: txt_(r['くわしい話（段落は空行で区切る）']), place: txt_(r['会える場所']),
-      hours: txt_(r['営業日・営業時間']), closed: txt_(r['定休日（例：火,水）']).split(/[,、・]/).map(function (s) { return s.trim(); }).filter(String),
-      url: url_(r['紹介記事のURL']), photo: img_(folderImg_(r['画像フォルダ'])) /* 写真は画像フォルダのいちばん新しい画像だけ */,
+      links: [1, 2, 3].map(function (i) { /* 関連リンクは3つまで。URLがあるものだけ出す */
+        return { url: url_(r['関連リンク' + i + '（URL）']), text: txt_(r['関連リンク' + i + '（表示する文字）']) };
+      }).filter(function (l) { return l.url; }),
+      photo: img_(folderImg_(r['画像フォルダ'])) /* 写真は画像フォルダのいちばん新しい画像だけ */,
       order: Number(r['並び順']) || 999
     };
   });
