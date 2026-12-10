@@ -1027,8 +1027,8 @@ section.grp:not(#oc):not(:has(~ .grp)),.wrap > .src:last-child,.srcs,.wrap:has(>
 .oc-car .loop.loop > *{flex:0 0 var(--cw) !important;width:var(--cw) !important;max-width:none !important;margin:0 !important;scroll-snap-align:none !important;transition:opacity .6s,transform .6s cubic-bezier(.3,.7,.3,1)}
 .oc-car .loop.loop > .dim{opacity:.35}
 /* 左右の薄いカードは半分の大きさ。真ん中に入ると元の大きさに戻る */
-.oc-car .loop.loop > .dl{transform:scale(.5);transform-origin:100% 50%}
-.oc-car .loop.loop > .dr{transform:scale(.5);transform-origin:0 50%}
+.oc-car .loop.loop > .dl{transform:translateX(var(--sh,0px)) scale(.5);transform-origin:100% 50%}
+.oc-car .loop.loop > .dr{transform:translateX(var(--sh,0px)) scale(.5);transform-origin:0 50%}
 .oc-car .loop.loop.nt > *{transition:none !important}
 .oc-car .loop.loop:not(.looping) > .cl{display:none !important}
 .oc-car .loop.loop img{-webkit-user-drag:none;pointer-events:none}

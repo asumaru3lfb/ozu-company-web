@@ -247,7 +247,9 @@ function mbLoop(box,r,p,x){
     r.classList.toggle('nt',!anim); /* つなぎ目で戻すときは、カードの拡大・縮小も一瞬で */
     var k=(loop?K:0)+i,s=(L>1?K:0)+i; /* k：見えている並びでの位置、s：複製を含めた並びでの位置 */
     r.style.transform='translateX('+(left-k*(cw+gap))+'px)';
-    all.forEach(function(c,m){var on=m>=s&&m<s+n;c.classList.toggle('dim',!on);c.classList.toggle('dl',m<s);c.classList.toggle('dr',m>=s+n)});
+    all.forEach(function(c,m){var on=m>=s&&m<s+n;c.classList.toggle('dim',!on);c.classList.toggle('dl',m<s);c.classList.toggle('dr',m>=s+n);
+      /* 半分の大きさのカードどうしの間があかないよう、外側のカードほど内側へ寄せる */
+      var d=m<s?s-m-1:m>=s+n?-(m-s-n):0;c.style.setProperty('--sh',(d*cw/2)+'px')});
     if(!anim)void r.offsetWidth;
   }
   function lay(){
