@@ -203,7 +203,6 @@ function renderMachibito(ps){
   /* 営業時間の列はやめたので「きょう開いている店」は出さない */
   var tw=document.getElementById('todayw');if(tw)tw.remove();
   bands.forEach(function(b){b.querySelectorAll('.car').forEach(ocCar)});
-  if(tb&&!tb.closest('.oc-car'))ocCar(tb);
   /* 他のページから #g-shop や #p1 で来たとき */
   var id=location.hash.slice(1),el=id&&document.getElementById(id);
   if(el){if(el.classList.contains('sheet')&&window.openP)openP(id);else el.scrollIntoView({block:'start'})}
@@ -214,11 +213,61 @@ function ocCar(r){
   var box=document.createElement('div');box.className='oc-car';r.parentNode.insertBefore(box,r);box.appendChild(r);
   function mk(c,t,l){var b=document.createElement('button');b.type='button';b.className='oc-arw '+c;b.textContent=t;b.setAttribute('aria-label',l);box.appendChild(b);return b}
   var p=mk('prev','＜','前のカードへ'),x=mk('next','＞','次のカードへ');
+  if(r.closest('.mb-sec'))return mbLoop(box,r,p,x);
   function step(){return Math.max(240,r.clientWidth*0.8)}
   p.onclick=function(){r.scrollBy({left:-step(),behavior:'smooth'})};
   x.onclick=function(){r.scrollBy({left:step(),behavior:'smooth'})};
   function upd(){p.disabled=r.scrollLeft<40;x.disabled=r.scrollLeft+r.clientWidth>=r.scrollWidth-40;p.style.visibility=p.disabled?'hidden':'';x.style.visibility=x.disabled?'hidden':''}
   r.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);setTimeout(upd,400);upd();
+}
+/* まちびとのカード：3枚（タブレット2枚・スマホ1枚）を見せ、左右に次のカードを薄く出す。端まで行くと反対側につながる */
+function mbLoop(box,r,p,x){
+  var items=[].slice.call(r.children),L=items.length,K=6,i=0,n=3,cw=0,gap=24,busy=false;
+  var view=document.createElement('div');view.className='mbv';r.parentNode.insertBefore(view,r);view.appendChild(r);
+  r.classList.add('loop');
+  if(L>1){
+    for(var j=K;j>=1;j--){var c=items[((-j)%L+L)%L].cloneNode(true);c.classList.add('cl');c.setAttribute('aria-hidden','true');c.tabIndex=-1;r.insertBefore(c,items[0])}
+    for(j=0;j<K;j++){c=items[j%L].cloneNode(true);c.classList.add('cl');c.setAttribute('aria-hidden','true');c.tabIndex=-1;r.appendChild(c)}
+  }
+  var all=[].slice.call(r.children),loop=false,area=0,left=0;
+  function put(anim){
+    r.style.transition=anim?'transform .45s cubic-bezier(.3,.7,.3,1)':'none';
+    var k=(loop?K:0)+i,s=(L>1?K:0)+i; /* k：見えている並びでの位置、s：複製を含めた並びでの位置 */
+    r.style.transform='translateX('+(left-k*(cw+gap))+'px)';
+    all.forEach(function(c,m){var on=m>=s&&m<s+n;c.classList.toggle('dim',!on)});
+  }
+  function lay(){
+    var vw=document.documentElement.clientWidth,bl=box.getBoundingClientRect().left,bw=box.clientWidth;
+    n=vw>=900?3:vw>=600?2:1;gap=vw>=900?24:14;
+    loop=L>n;
+    area=n===1?Math.min(bw,vw*0.74):bw;left=n===1?(vw-area)/2:bl;
+    cw=(area-gap*(n-1))/n;
+    view.style.width=vw+'px';view.style.marginLeft=(-bl)+'px';
+    r.style.setProperty('--cw',cw+'px');r.style.gap=gap+'px';
+    if(!loop){i=0;if(L<n)left+= (area-(L*cw+(L-1)*gap))/2}
+    p.style.visibility=x.style.visibility=loop?'':'hidden';
+    all.forEach(function(c){if(c.classList.contains('cl'))c.style.display=loop?'':'none'});
+    put(false);
+  }
+  function go(d){
+    if(!loop||busy)return;busy=true;i+=d;put(true);
+    setTimeout(function(){if(i<0||i>=L){i=((i%L)+L)%L;put(false)}busy=false},470);
+  }
+  p.onclick=function(){go(-1)};x.onclick=function(){go(1)};
+  /* 指やマウスでずらす */
+  var sx=null,dx=0,moved=false;
+  r.addEventListener('pointerdown',function(e){if(!loop||busy)return;sx=e.clientX;dx=0;moved=false});
+  addEventListener('pointermove',function(e){if(sx===null)return;dx=e.clientX-sx;if(Math.abs(dx)>6){moved=true;r.style.transition='none';r.style.transform='translateX('+(left-((loop?K:0)+i)*(cw+gap)+dx)+'px)'}});
+  addEventListener('pointerup',function(){if(sx===null)return;sx=null;if(!moved)return;
+    var s=Math.round(-dx/(cw+gap));if(!s&&Math.abs(dx)>40)s=dx<0?1:-1;s=Math.max(-n,Math.min(n,s));
+    if(s){busy=false;i+=s;put(true);setTimeout(function(){if(i<0||i>=L){i=((i%L)+L)%L;put(false)}},470)}else put(true)});
+  /* 薄いカードを押したら、そちらへ動く。ずらした直後のクリックは無視 */
+  r.addEventListener('click',function(e){
+    if(moved){e.stopPropagation();e.preventDefault();moved=false;return}
+    var c=e.target.closest('.mc');if(!c||!c.classList.contains('dim'))return;
+    e.stopPropagation();e.preventDefault();go(all.indexOf(c)<(loop?K:0)+i?-1:1);
+  },true);
+  addEventListener('resize',lay);setTimeout(lay,300);lay();
 }
 ready(function(){
   guideFeed();

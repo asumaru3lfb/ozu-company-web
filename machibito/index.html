@@ -32,6 +32,13 @@ footer{font-size:11px;color:var(--sub);text-align:center;padding:14px 18px 30px;
 .car{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:18px;padding:0 18px 2px;margin:0 -18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .car::-webkit-scrollbar{display:none}
 .car::after{content:"";flex:0 0 6px}
+/* ループするカード列（ozu-company.js の mbLoop） */
+.mbv{overflow:hidden;padding:6px 0 10px}
+.car.loop{overflow:visible !important;scroll-snap-type:none;padding:0 !important;margin:0 !important;width:max-content;touch-action:pan-y;user-select:none;will-change:transform}
+.car.loop::after{content:none}
+.car.loop > .mc{flex:0 0 var(--cw) !important;width:var(--cw) !important;transition:opacity .35s}
+.car.loop > .mc.dim{opacity:.35}
+.car.loop img{-webkit-user-drag:none;pointer-events:none}
 .pc{flex:none;width:58%;scroll-snap-align:start;appearance:none;border:0;background:none;padding:0;margin:0;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
 .pc img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;border-radius:10px}
 .pc .n{font-family:"Shippori Mincho",serif;font-weight:700;font-size:17px;margin:8px 0 0;line-height:1.4}
@@ -246,4 +253,4 @@ bg.addEventListener('click',function(){set(mn.hidden);});
 mn.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!mn.hidden){set(false);bg.focus();}});})();
 </script>
-<script src="../assets/ozu-company.js?v=20261210c" defer></script></body></html>
+<script src="../assets/ozu-company.js?v=20261210e" defer></script></body></html>
