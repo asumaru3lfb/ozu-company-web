@@ -231,10 +231,12 @@ function mbLoop(box,r,p,x){
   }
   var all=[].slice.call(r.children),loop=false,area=0,left=0;
   function put(anim){
-    r.style.transition=anim?'transform .45s cubic-bezier(.3,.7,.3,1)':'none';
+    r.style.transition=anim?'transform .6s cubic-bezier(.3,.7,.3,1)':'none';
+    r.classList.toggle('nt',!anim); /* つなぎ目で戻すときは、カードの拡大・縮小も一瞬で */
     var k=(loop?K:0)+i,s=(L>1?K:0)+i; /* k：見えている並びでの位置、s：複製を含めた並びでの位置 */
     r.style.transform='translateX('+(left-k*(cw+gap))+'px)';
-    all.forEach(function(c,m){var on=m>=s&&m<s+n;c.classList.toggle('dim',!on)});
+    all.forEach(function(c,m){var on=m>=s&&m<s+n;c.classList.toggle('dim',!on);c.classList.toggle('dl',m<s);c.classList.toggle('dr',m>=s+n)});
+    if(!anim)void r.offsetWidth;
   }
   function lay(){
     var vw=document.documentElement.clientWidth,bl=box.getBoundingClientRect().left,bw=box.clientWidth;
@@ -245,14 +247,14 @@ function mbLoop(box,r,p,x){
     cw=(area-gap*(n-1))/n;
     view.style.width=vw+'px';view.style.marginLeft=(-bl)+'px';
     r.style.setProperty('--cw',cw+'px');r.style.gap=gap+'px';
-    if(!loop){i=0;if(L<n)left+= (area-(L*cw+(L-1)*gap))/2}
+    if(!loop)i=0; /* 3枚以下は左ぞろえ */
     p.style.visibility=x.style.visibility=loop?'':'hidden';
     r.classList.toggle('looping',loop);
     put(false);
   }
   function go(d){
     if(!loop||busy)return;busy=true;i+=d;put(true);
-    setTimeout(function(){if(i<0||i>=L){i=((i%L)+L)%L;put(false)}busy=false},470);
+    setTimeout(function(){if(i<0||i>=L){i=((i%L)+L)%L;put(false)}busy=false},620);
   }
   p.onclick=function(){go(-1)};x.onclick=function(){go(1)};
   /* 指やマウスでずらす */
@@ -261,7 +263,7 @@ function mbLoop(box,r,p,x){
   addEventListener('pointermove',function(e){if(sx===null)return;dx=e.clientX-sx;if(Math.abs(dx)>6){moved=true;r.style.transition='none';r.style.transform='translateX('+(left-((loop?K:0)+i)*(cw+gap)+dx)+'px)'}});
   addEventListener('pointerup',function(){if(sx===null)return;sx=null;if(!moved)return;
     var s=Math.round(-dx/(cw+gap));if(!s&&Math.abs(dx)>40)s=dx<0?1:-1;s=Math.max(-n,Math.min(n,s));
-    if(s){busy=false;i+=s;put(true);setTimeout(function(){if(i<0||i>=L){i=((i%L)+L)%L;put(false)}},470)}else put(true)});
+    if(s){busy=false;i+=s;put(true);setTimeout(function(){if(i<0||i>=L){i=((i%L)+L)%L;put(false)}},620)}else put(true)});
   /* 薄いカードを押したら、そちらへ動く。ずらした直後のクリックは無視 */
   r.addEventListener('click',function(e){
     if(moved){e.stopPropagation();e.preventDefault();moved=false;return}
@@ -269,7 +271,7 @@ function mbLoop(box,r,p,x){
     e.stopPropagation();e.preventDefault();go(all.indexOf(c)<(loop?K:0)+i?-1:1);
   },true);
   addEventListener('resize',lay);setTimeout(lay,300);lay();
-  /* 1.5秒ごとに自動で右へ。マウスを乗せている間・指で触っている間・ポップアップを開いている間・画面に見えていない間は止める */
+  /* 2.5秒ごとに自動で右へ。マウスを乗せている間・指で触っている間・ポップアップを開いている間・画面に見えていない間は止める */
   var hover=false,seen=false,last=Date.now();
   box.addEventListener('mouseenter',function(){hover=true});
   box.addEventListener('mouseleave',function(){hover=false;last=Date.now()});
@@ -279,7 +281,7 @@ function mbLoop(box,r,p,x){
   if(!calm)setInterval(function(){
     var b=box.getBoundingClientRect();seen=b.bottom>0&&b.top<innerHeight&&b.height>0;
     if(!loop||hover||!seen||sx!==null||document.hidden||document.querySelector('.sheet.open'))return;
-    if(Date.now()-last<1500)return;
+    if(Date.now()-last<2500)return;
     last=Date.now();go(1);
   },250);
 }

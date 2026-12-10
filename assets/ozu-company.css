@@ -1011,3 +1011,11 @@ html body .nowbox > .ev:not(:last-child),html body #tdySoon > .ev:not(:last-chil
 #mcar .mlab{margin-bottom:14px !important}
 #mcar .mcell{align-self:start}
 #mcar .sgrid{grid-template-rows:auto}
+
+/* フッター（大洲とのかかわり方を見る）の前の余白を、これまでの半分くらいに */
+.oc-band:empty{display:none !important}
+.wrap:has(> .credit:only-child){display:none !important}
+body > .oc-ways{padding-top:40px !important}
+.wrap{padding-bottom:0 !important}
+.wrap > .oc-band:not(#oc):not(:has(~ .oc-band:not(:empty))){padding-bottom:48px !important}
+section.grp:not(#oc):not(:has(~ .grp)),.wrap > .src:last-child,.srcs,.wrap:has(> .credit){padding-bottom:32px !important}
