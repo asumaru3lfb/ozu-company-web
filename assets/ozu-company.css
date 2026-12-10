@@ -1066,3 +1066,9 @@ html body #tdySoon > .ev .db.rng{width:66px !important;height:66px;top:-24px;lef
 html body #tdySoon > .ev .db.rng span{font-size:12px !important;line-height:1.15}
 html body #tdySoon > .ev .db.rng small{font-size:9.5px !important;line-height:1.15;color:var(--oc-navy,#004896) !important}
 html body #tdySoon > .ev h3{margin:0 !important}
+
+/* ===== 関わり方ガイド ===== */
+/* 「2017年、取り壊しが〜」は本文の幅いっぱいに（途中で折り返さない） */
+.ghead .story p{max-width:none !important}
+/* ふるさと納税の箱はセクションの横幅いっぱい */
+#furusato ~ .sp{display:block !important;width:auto !important;max-width:none !important;box-sizing:border-box}

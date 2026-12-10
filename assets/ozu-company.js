@@ -62,7 +62,7 @@ function guideFeed(){
       if(it.url){a.href=it.url;a.target='_blank';a.rel='noopener'}
       a.innerHTML=(it.photo?'<div class="ph"><img src="'+esc(it.photo)+'" alt="'+esc(it.title)+'" loading="lazy"></div>':'')+(it.when?'<p class="when">'+esc(it.when)+'</p>':'')+'<h4>'+esc(it.title)+'</h4>'+(it.desc?'<p>'+esc(it.desc)+'</p>':'')+(it.url?'<span class="go">くわしい案内</span>':'');
       rail.appendChild(a)});
-    if(rail)rail.dispatchEvent(new Event('scroll'));
+    if(rail){if(rail._mbBuild)rail._mbBuild();rail.dispatchEvent(new Event('scroll'))}
   });
 }
 /* まちびとファイル：4つの分類で出す */
@@ -215,9 +215,9 @@ function ocCar(r){
   var box=document.createElement('div');box.className='oc-car';r.parentNode.insertBefore(box,r);box.appendChild(r);
   function mk(c,t,l){var b=document.createElement('button');b.type='button';b.className='oc-arw '+c;b.textContent=t;b.setAttribute('aria-label',l);box.appendChild(b);return b}
   var p=mk('prev','＜','前のカードへ'),x=mk('next','＞','次のカードへ');
-  /* まちびと・泊まる歩く体験する：3枚＋左右に薄いカード、自動送り */
+  /* まちびと・泊まる歩く体験する・これまでにあった手伝い：3枚＋左右に薄いカード、自動送り */
   var band=r.closest('.oc-band');
-  if(r.closest('.mb-sec')||(r.classList.contains('rail')&&band&&band.querySelector('#stay')))return mbLoop(box,r,p,x);
+  if(r.closest('.mb-sec')||(r.classList.contains('rail')&&band&&band.querySelector('#stay'))||box.matches('#past ~ .oc-car'))return mbLoop(box,r,p,x);
   if(r.id==='mcar')return mcarWide(box,r,p,x);
   function step(){return Math.max(240,r.clientWidth*0.8)}
   p.onclick=function(){r.scrollBy({left:-step(),behavior:'smooth'})};
