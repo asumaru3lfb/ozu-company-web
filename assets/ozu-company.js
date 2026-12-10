@@ -170,10 +170,9 @@ function renderMachibito(ps){
     var band=document.createElement('section');band.className='oc-band mb-sec'+((k%2)?' alt':'');band.dataset.sec=sec;
     var cards=list.map(function(p){
       var ph=img(p.photo);
-      return '<button class="mc" type="button" data-id="'+esc(p.id)+'" data-area="'+esc(p.area)+'"><div class="ph">'+(ph?'<img src="'+esc(ph)+'" alt="" loading="lazy">'+(p.photoIsShop?'<span class="pl">お店</span>':''):'<span class="nb">'+esc(p.name||p.role)+'</span>')+'</div>'+
-        (p.tag?'<span class="tag u">'+esc(p.tag)+'</span>':'')+
+      return '<button class="mc" type="button" data-id="'+esc(p.id)+'" data-area="'+esc(p.area)+'"><div class="ph">'+(ph?'<img src="'+esc(ph)+'" alt="" loading="lazy">':'<span class="nb">'+esc(p.name||p.role)+'</span>')+'</div>'+
         (p.name?'<p class="n">'+esc(p.name)+'<small>さん</small></p><p class="r">'+esc(p.role)+'</p>':'<p class="n">'+esc(p.role)+'</p>')+
-        (p.line?'<p class="ln">'+esc(p.line)+'</p>':'')+'<p class="o">'+(p.long?'話を読む':'')+'</p></button>';
+        '</button>';
     }).join('');
     band.innerHTML='<div class="rowh" id="'+m.id+'"><h3><span class="no">'+k+'</span>'+esc(sec)+'</h3><span class="mb-n">'+list.length+'組</span></div><p class="rowl">'+esc(m.lead)+'</p><div class="car">'+cards+'</div>';
     bands.push(band);
@@ -191,14 +190,13 @@ function renderMachibito(ps){
   ps.forEach(function(p){
     var old=document.getElementById(p.id);if(old&&old.classList.contains('sheet'))old.remove();
     var s=document.createElement('div');s.className='sheet';s.id=p.id;s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.setAttribute('aria-label',who(p));
-    var body=(p.long||p.intro||'').split(/\n\s*\n/).filter(String).map(function(t){return '<p class="s">'+esc(t)+'</p>'}).join('');
-    s.innerHTML='<div class="bar"><span>まちびとファイル'+(p.photoIsShop?'　写真はお店':'')+'</span><button class="x" type="button" onclick="closeP()">閉じる ×</button></div>'+
+    var body=(p.long||'').split(/\n\s*\n/).filter(String).map(function(t){return '<p class="s">'+esc(t)+'</p>'}).join('');
+    s.innerHTML='<div class="bar"><span>まちびとファイル</span><button class="x" type="button" onclick="closeP()">閉じる ×</button></div>'+
       (p.photo?'<img src="'+esc(img(p.photo))+'" alt="'+esc(who(p))+'">':'')+'<div class="in">'+(p.name?'<p class="r">'+esc(p.role)+'</p><h2>'+esc(who(p))+'</h2>':'<h2>'+esc(p.role)+'</h2>')+
       (p.quote?'<p class="c">「'+esc(p.quote)+'」</p>':'')+body+
       (p.place?'<p class="w">'+PIN+'会える場所：'+esc(p.place)+'</p>':'')+
       (p.hours?'<p class="hrs"><b>営業日・営業時間</b>'+esc(p.hours).replace(/\n/g,'<br>')+'</p>':'')+
       (p.url?'<p class="from"><a href="'+esc(p.url)+'" target="_blank" rel="noopener">紹介記事を読む</a></p>':'')+
-      (p.credit?'<p class="from">写真：'+esc(p.credit)+'</p>':'')+
       '<button class="back" type="button" onclick="closeP()">一覧に戻る</button></div>';
     document.body.appendChild(s);
   });

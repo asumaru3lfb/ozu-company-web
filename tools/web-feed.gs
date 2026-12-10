@@ -42,7 +42,7 @@ function doGet(e) {
     bk_saveSnap_(v, out);
   }
   out.updated = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
-  out.v = 8; /* コードの版。サイト側の確認用 */
+  out.v = 9; /* コードの版。サイト側の確認用 */
   if (IMG_ERR_.length) out.warn = IMG_ERR_;
   return json_(out);
 }
@@ -67,7 +67,7 @@ var REQ_ = {
   },
   '泊まる・歩く・体験する': function () { return ['名前', '説明', '画像（GoogleドライブのURL）']; },
   '季節の見どころ': function () { return ['始めの月', '見どころの名前', '説明']; },
-  'まちびと': function () { return ['ID', '分類', '肩書き・店名', '紹介文']; }
+  'まちびと': function () { return ['ID', '分類', '肩書き・店名', 'くわしい話（段落は空行で区切る）']; }
 };
 var IMG_ERR_ = [];
 var IMG_COLS_ = ['画像（GoogleドライブのURL）', '写真（GoogleドライブのURL）'];
@@ -202,11 +202,11 @@ function machibito_() {
   var people = rows_('まちびと').map(function (r) {
     return {
       id: txt_(r['ID']), section: txt_(r['分類']), name: txt_(r['名前']), role: txt_(r['肩書き・店名']),
-      tag: txt_(r['札（Uターンなど）']), quote: txt_(r['ひとこと']), intro: txt_(r['紹介文']),
-      long: txt_(r['くわしい話（段落は空行で区切る）']), line: '', place: txt_(r['会える場所']),
+      quote: txt_(r['ひとこと']),
+      long: txt_(r['くわしい話（段落は空行で区切る）']), place: txt_(r['会える場所']),
       hours: txt_(r['営業日・営業時間']), closed: txt_(r['定休日（例：火,水）']).split(/[,、・]/).map(function (s) { return s.trim(); }).filter(String),
-      url: url_(r['紹介記事のURL']), photo: img_(folderImg_(r['画像フォルダ'])) /* 写真は画像フォルダのいちばん新しい画像だけ */, credit: txt_(r['写真のクレジット']),
-      photoIsShop: r['写真はお店'] === true, order: Number(r['並び順']) || 999
+      url: url_(r['紹介記事のURL']), photo: img_(folderImg_(r['画像フォルダ'])) /* 写真は画像フォルダのいちばん新しい画像だけ */,
+      order: Number(r['並び順']) || 999
     };
   });
   people.sort(function (a, b) { return a.order - b.order; });
