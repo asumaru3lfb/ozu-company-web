@@ -248,17 +248,27 @@ a.tile{text-decoration:none;position:relative}
 @media (max-width:640px){.oc-band .orgs{grid-template-columns:1fr}.oc-band a.main{min-width:0;width:100%}}
 html body .oc-band a.main.main.main,html body .oc-band a.main.main.main.ghost{color:#fff !important;background:var(--oc-navy,#004896) !important}
 
-/* ===== 写真を左、見出しと文を右（1〜6） ===== */
+/* ===== 写真と文を左右に交互（1〜6）。写真は画面の端までのばす ===== */
 .wph{margin:0}
-.wph img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:24px}
+.wph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:24px}
 @media (min-width:760px){
-  .oc-band:has(> .wph){display:grid;grid-template-columns:40% minmax(0,1fr);column-gap:56px;align-items:start}
+  .oc-band:has(> .wph){display:grid;grid-template-columns:48% minmax(0,1fr);column-gap:56px;align-items:start}
   .oc-band:has(> .wph) > *{grid-column:2}
-  .oc-band:has(> .wph) > .wph{grid-column:1;grid-row:1 / span 30;position:sticky;top:120px}
-  .oc-band:has(> .wph) > .sec:first-child{margin-bottom:28px !important}
-  .oc-band:has(> .wph) > .sec:first-child h2{font-size:30px !important;white-space:nowrap}
+  .oc-band:has(> .wph) > .wph{grid-column:1;grid-row:1 / span 30;margin-left:calc(-1 * var(--bl,0px)) !important;width:calc(100% + var(--bl,0px))}
+  .oc-band:has(> .wph) > .wph img{aspect-ratio:7/5;border-radius:0 28px 28px 0}
+  /* 偶数の節は写真を右に */
+  .oc-band.zr:has(> .wph){grid-template-columns:minmax(0,1fr) 48%}
+  .oc-band.zr:has(> .wph) > *{grid-column:1}
+  .oc-band.zr:has(> .wph) > .wph{grid-column:2;margin-left:0 !important;margin-right:calc(-1 * var(--br,0px)) !important;width:calc(100% + var(--br,0px))}
+  .oc-band.zr:has(> .wph) > .wph img{border-radius:28px 0 0 28px}
+  .oc-band:has(> .wph) > .sec:first-child{margin-top:24px !important;margin-bottom:24px !important}
+  .oc-band:has(> .wph) > .sec:first-child h2{font-size:28px !important;white-space:normal}
 }
-@media (max-width:759px){.wph{margin:0 0 20px}.wph img{aspect-ratio:4/3}}
+/* スマホ：写真は見出しの下に、画面の端から端まで */
+@media (max-width:759px){
+  .wph{margin:0 0 20px !important;margin-left:calc(-1 * var(--bl,0px)) !important;width:calc(100% + var(--bl,0px) + var(--br,0px))}
+  .wph img{border-radius:0}
+}
 /* ボタンはすべて中央ぞろえ */
 .oc-band a.main{margin-left:auto !important;margin-right:auto !important}
 .oc-band .fl{display:flex;flex-direction:column;align-items:center}
@@ -269,14 +279,6 @@ html body .oc-band a.main.main.main,html body .oc-band a.main.main.main.ghost{co
 .wrap > .oc-band:last-of-type::before{bottom:-1px !important;clip-path:polygon(0 0,100% 40px,100% 100%,0 100%) !important}
 .wrap > .oc-band:last-of-type{padding-bottom:64px !important}
 
-/* 写真を大きく：左は本文の外まではみ出す */
-@media (min-width:760px){
-  .oc-band:has(> .wph){grid-template-columns:46% minmax(0,1fr);column-gap:48px}
-  .oc-band:has(> .wph) > .wph{margin-left:-40px !important;width:calc(100% + 40px)}
-}
-@media (min-width:1100px){.oc-band:has(> .wph) > .wph{margin-left:-110px !important;width:calc(100% + 110px)}}
-@media (min-width:1300px){.oc-band:has(> .wph) > .wph{margin-left:-160px !important;width:calc(100% + 160px)}}
-@media (min-width:1600px){.oc-band:has(> .wph) > .wph{margin-left:-240px !important;width:calc(100% + 240px)}}
 </style><link rel="stylesheet" href="../assets/ozu-company.css">
 <script>window.OC_H=function(){var b=document.getElementById('oc-bar');return b?b.offsetHeight:0};</script>
 <script src="../assets/ozt.js"></script></head><body>
@@ -339,5 +341,21 @@ function set(o){mn.hidden=!o;bg.setAttribute('aria-expanded',String(o));bg.setAt
 bg.addEventListener('click',function(){set(mn.hidden);});
 mn.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!mn.hidden){set(false);bg.focus();}});})();
+</script>
+<script>
+/* 写真を画面の端までのばす：節の中身の端から画面の端までの長さを --bl/--br に。偶数の節は写真を右に（zr） */
+(function(){
+  function lay(){
+    var vw=document.documentElement.clientWidth;
+    [].slice.call(document.querySelectorAll('.wph')).forEach(function(f,i){
+      var b=f.parentNode;if(!b||!b.classList.contains('oc-band'))return;
+      b.classList.toggle('zr',i%2===1);
+      var r=b.getBoundingClientRect(),z=b.offsetWidth?r.width/b.offsetWidth:1,cs=getComputedStyle(b);
+      var l=r.left/z+parseFloat(cs.paddingLeft),rt=(vw-r.right)/z+parseFloat(cs.paddingRight);
+      b.style.setProperty('--bl',Math.max(0,l)+'px');b.style.setProperty('--br',Math.max(0,rt)+'px');
+    });
+  }
+  addEventListener('load',lay);addEventListener('resize',lay);document.addEventListener('DOMContentLoaded',function(){setTimeout(lay,0);setTimeout(lay,400)});
+})();
 </script>
 <script src="../assets/ozu-company.js?v=20261210s" defer></script></body></html>
