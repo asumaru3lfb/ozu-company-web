@@ -261,6 +261,8 @@ function mbLoop(box,r,p,x){
     cw=(area-gap*(n-1))/n;
     view.style.width=vwc+'px';view.style.marginLeft=(-bl)+'px';
     r.style.setProperty('--cw',cw+'px');r.style.gap=gap+'px';
+    /* CSSで間隔が上書きされていても、実際の間隔で位置を計算する（中央からずれないように） */
+    var rg=parseFloat(getComputedStyle(r).columnGap);if(rg>=0&&rg!==gap){gap=rg;cw=(area-gap*(n-1))/n;r.style.setProperty('--cw',cw+'px')}
     if(!loop)i=0; /* 3枚以下は左ぞろえ */
     p.style.visibility=x.style.visibility=loop?'':'hidden';
     r.classList.toggle('looping',loop);

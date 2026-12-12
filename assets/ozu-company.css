@@ -1090,3 +1090,16 @@ html body a.down.down::after{display:inline-block !important;content:"" !importa
 }
 html body #soudan ul.lk,html body .in > ul.lk{display:flex !important;flex-direction:column !important;align-items:center !important}
 html body .lk a:not(.down)::after{content:"" !important;display:inline-block !important;width:8px;height:8px;border-top:2.5px solid var(--oc-yellow);border-right:2.5px solid var(--oc-yellow);transform:rotate(45deg);flex:none}
+
+/* ===== 2026-12-12 スマホの調整 ===== */
+@media (max-width:640px){
+  /* 季節の見どころ：カードの幅を細くして、縦の長さを短く */
+  #mcar{--mw:52vw}
+  #mcar .sc .ph{aspect-ratio:3/2}
+  /* 毎月・毎週の催し：写真の高さを3/4に */
+  .card .th{aspect-ratio:4/3 !important}
+  .card .go{align-self:center !important;margin-left:auto !important;margin-right:auto !important}
+  .card .bd{display:flex;flex-direction:column}
+}
+/* つながる制度：手続きのボタンと相談の箱の間をあける */
+html body ul.lk + .ask{margin-top:28px !important}
