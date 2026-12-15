@@ -1,0 +1,14 @@
+# 旧サイト（WordPress）のページは archive.ozu-company.com に残してある。旧URLはそこへ転送する
+/interview/*  https://archive.ozu-company.com/interview/:splat  301
+/people/*     https://archive.ozu-company.com/people/:splat     301
+/event/*      https://archive.ozu-company.com/event/:splat      301
+/cms/*        https://archive.ozu-company.com/cms/:splat        301
+/town/*       https://archive.ozu-company.com/town/:splat       301
+/about/*      https://archive.ozu-company.com/about/:splat      301
+/support/*    https://archive.ozu-company.com/support/:splat    301
+/businesses/* https://archive.ozu-company.com/businesses/:splat 301
+/wp-content/* https://archive.ozu-company.com/wp-content/:splat 301
+/wp-json/*    https://archive.ozu-company.com/wp-json/:splat    301
+/category/*   https://archive.ozu-company.com/category/:splat   301
+/tag/*        https://archive.ozu-company.com/tag/:splat        301
+/feed/*       https://archive.ozu-company.com/feed/:splat       301
