@@ -121,6 +121,9 @@ function onContactSubmit(e) {
     const a = r.getResponse();
     v[r.getItem().getTitle()] = Array.isArray(a) ? a.join('、') : a;
   });
+  // 2026.12.15 の項目変更：「企業・団体名」は「会社・団体名」の列へ、「部署」「役職」は「部署・役職」の列へ
+  if (v['企業・団体名']) v['会社・団体名'] = v['企業・団体名'];
+  if (v['部署'] || v['役職']) v['部署・役職'] = [v['部署'], v['役職']].filter(Boolean).join('／');
   v['受付日時'] = e.response.getTimestamp();
   v['対応状況'] = '未対応';
 
@@ -141,4 +144,47 @@ function onContactSubmit(e) {
     url
   ].join('\n');
   MailApp.sendEmail(NOTIFY_TO, '【大洲カンパニー】お問い合わせ：' + (v['お問い合わせの種類'] || ''), body);
+}
+
+
+/**
+ * 2026.12.15 の修正（すでにあるフォームを直す。1回だけ実行）
+ *  ・見出し「あなたについて」を消す
+ *  ・「企業・団体名」「部署」「役職」を、最初のページの「個人／法人」のすぐ下に出す（企業・団体の方だけ記入）
+ *  ・最後に「個人情報の取り扱い」への同意（必須）を足す
+ *  ・「企業・団体として関わりたい方へ」のページには「関心のあるテーマ」だけが残る
+ * 会員ID（LINEから自動で入る欄）や、ほかの項目はそのまま。回答の行き先・通知メールも変わりません。
+ */
+function updateForm20261215() {
+  const id = PropertiesService.getScriptProperties().getProperty('FORM_ID');
+  if (!id) throw new Error('FORM_ID がありません。フォームを作ったプロジェクトで実行してください');
+  const form = FormApp.openById(id);
+  const find = t => form.getItems().filter(i => i.getTitle() === t)[0];
+  if (find('個人情報の取り扱い')) throw new Error('すでに修正済みです（2回目は実行しないでください）');
+
+  // 見出し「あなたについて」を消す
+  const head = form.getItems(FormApp.ItemType.SECTION_HEADER).filter(i => i.getTitle() === 'あなたについて')[0];
+  if (head) form.deleteItem(head);
+
+  // 企業・団体名／部署／役職 を「個人／法人」の下へ
+  const company = find('会社・団体名');
+  const dept = find('部署・役職');
+  const kind = find('個人／法人');
+  if (!company || !kind) throw new Error('「会社・団体名」または「個人／法人」の欄が見つかりません');
+  company.asTextItem().setTitle('企業・団体名').setRequired(false)
+    .setHelpText('企業・団体としてお問い合わせの方はご記入ください');
+  if (dept) dept.asTextItem().setTitle('部署').setRequired(false);
+  const role = form.addTextItem().setTitle('役職');
+  let at = kind.getIndex() + 1;
+  form.moveItem(company.getIndex(), at++);
+  if (dept) form.moveItem(find('部署').getIndex(), at++);
+  form.moveItem(role.getIndex(), at++);
+
+  // 個人情報の取り扱い（最後・必須）
+  const ok = form.addCheckboxItem().setTitle('個人情報の取り扱い').setRequired(true)
+    .setHelpText(
+      'ご記入いただいた個人情報は、お問い合わせへの回答と、大洲カンパニーからのご連絡のためだけに使います。' +
+      '法令にもとづく場合を除き、ご本人の同意なく第三者に提供することはありません。');
+  ok.setChoiceValues(['上記の個人情報の取り扱いに同意する']);
+  Logger.log('修正しました：' + form.getEditUrl());
 }
