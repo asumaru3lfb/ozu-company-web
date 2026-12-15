@@ -11,6 +11,13 @@ function feedUrl(view){var t=/^(localhost|127\.0\.0\.1)$/.test(location.hostname
 function escH(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML}
 /* 台帳の読み込み：前回読んだ内容をすぐ出し、新しい内容が届いたら（変わっていれば）出し直す */
 /* 季節の見どころのくわしい内容（ポップアップ） */
+function ozPopBox(){
+  var d=document.getElementById('ozpop');
+  if(!d){d=document.createElement('div');d.id='ozpop';d.className='ozpop';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');document.body.appendChild(d);
+    d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.x'))d.hidden=true});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')d.hidden=true})}
+  return d}
+function ozPop(inner){var d=ozPopBox();d.innerHTML='<div class="box">'+inner+'<button type="button" class="x" aria-label="閉じる">×</button></div>';d.hidden=false}
 function ozSeasonPop(k){
   var it=(window.ozSeason||[])[k];if(!it)return;var esc=escH;
   var d=document.getElementById('ozpop');
@@ -57,11 +64,18 @@ function guideFeed(){
       now.concat(year).forEach(function(it){var a=op(it);last.after(a);last=a});
       var c=sh.querySelector('small');if(c)c.textContent=(now.length+year.length)+'件'}
     /* これまでにあった手伝い */
-    if(rail)items.filter(function(i){return i.place==='これまで'}).forEach(function(it){
-      var a=document.createElement(it.url?'a':'div');a.className='rc'+(it.photo?' sm':' np')+' oc-fed';
-      if(it.url){a.href=it.url;a.target='_blank';a.rel='noopener'}
-      a.innerHTML=(it.photo?'<div class="ph"><img src="'+esc(it.photo)+'" alt="'+esc(it.title)+'" loading="lazy"></div>':'')+(it.when?'<p class="when">'+esc(it.when)+'</p>':'')+'<h4>'+esc(it.title)+'</h4>'+(it.desc?'<p>'+esc(it.desc)+'</p>':'')+(it.url?'<span class="go">くわしい案内</span>':'');
+    /* 押すとポップアップで写真と説明を出す（旧 ozu-company.com の募集ページはドメインの切り替えで切れるのでリンクを出さない） */
+    var past=items.filter(function(i){return i.place==='これまで'});
+    if(rail)past.forEach(function(it,k){
+      var a=document.createElement('div');a.className='rc'+(it.photo?' sm':' np')+' oc-fed oc-past';a.dataset.k=k;a.setAttribute('role','button');a.tabIndex=0;
+      a.innerHTML=(it.photo?'<div class="ph"><img src="'+esc(it.photo)+'" alt="'+esc(it.title)+'" loading="lazy"></div>':'')+(it.when?'<p class="when">'+esc(it.when)+'</p>':'')+'<h4>'+esc(it.title)+'</h4>'+(it.desc?'<p>'+esc(it.desc)+'</p>':'')+'<span class="go">くわしく</span>';
       rail.appendChild(a)});
+    if(rail&&!rail._pastBound){rail._pastBound=1;
+      var openPast=function(e){var c=e.target.closest('.oc-past');if(!c||(e.type==='keydown'&&e.key!=='Enter'))return;var it=(rail._past||[])[c.dataset.k];if(!it)return;
+        var u=it.url&&!/\/\/(www\.)?ozu-company\.com\//.test(it.url)?it.url:'';
+        ozPop((it.photo?'<img src="'+esc(it.photo)+'" alt="'+esc(it.title)+'">':'')+'<div class="in">'+(it.when?'<p class="mm">'+esc(it.when)+'</p>':'')+'<h3>'+esc(it.title)+'</h3>'+(it.desc?'<p>'+esc(it.desc)+'</p>':'')+(it.fee?'<p class="mm" style="margin-top:10px">'+esc(it.fee)+'</p>':'')+(u?'<a class="lk" href="'+esc(u)+'" target="_blank" rel="noopener">当時の募集ページ ↗</a>':'')+'</div>')};
+      rail.addEventListener('click',openPast);rail.addEventListener('keydown',openPast)}
+    if(rail)rail._past=past;
     if(rail){if(rail._mbBuild)rail._mbBuild();rail.dispatchEvent(new Event('scroll'))}
   });
 }

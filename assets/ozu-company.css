@@ -1103,3 +1103,4 @@ html body .lk a:not(.down)::after{content:"" !important;display:inline-block !im
 }
 /* つながる制度：手続きのボタンと相談の箱の間をあける */
 html body ul.lk + .ask{margin-top:28px !important}
+.oc-past{cursor:pointer}
