@@ -14,18 +14,18 @@ function escH(t){var d=document.createElement('div');d.textContent=t==null?'':St
 function ozPopBox(){
   var d=document.getElementById('ozpop');
   if(!d){d=document.createElement('div');d.id='ozpop';d.className='ozpop';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');document.body.appendChild(d);
-    d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.x'))d.hidden=true});
-    document.addEventListener('keydown',function(e){if(e.key==='Escape')d.hidden=true})}
+    var close=function(){d.hidden=true;document.documentElement.classList.remove('ozpop-open')};
+    d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.x'))close()});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')close()})}
   return d}
-function ozPop(inner){var d=ozPopBox();d.innerHTML='<div class="box">'+inner+'<button type="button" class="x" aria-label="閉じる">×</button></div>';d.hidden=false}
+/* 開いている間は後ろのページを動かさない（暗い背景が画面全体にかかったままにする） */
+function ozPopShow(d){d.hidden=false;document.documentElement.classList.add('ozpop-open')}
+function ozPop(inner){var d=ozPopBox();d.innerHTML='<div class="box">'+inner+'<button type="button" class="x" aria-label="閉じる">×</button></div>';ozPopShow(d)}
 function ozSeasonPop(k){
   var it=(window.ozSeason||[])[k];if(!it)return;var esc=escH;
-  var d=document.getElementById('ozpop');
-  if(!d){d=document.createElement('div');d.id='ozpop';d.className='ozpop';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');document.body.appendChild(d);
-    d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.x'))d.hidden=true});
-    document.addEventListener('keydown',function(e){if(e.key==='Escape')d.hidden=true})}
+  var d=ozPopBox();
   d.innerHTML='<div class="box">'+(it.photo?'<img src="'+esc(it.photo)+'" alt="'+esc(it.cap||it.name)+'">':'')+'<div class="in"><p class="mm">'+it.m+'月'+(it.end?'〜'+it.end+'月':'')+(it.when?'　'+esc(it.when):'')+'</p><h3>'+esc(it.name)+(it.chip?'<span class="chip">'+esc(it.chip)+'</span>':'')+'</h3>'+(it.note?'<p>'+esc(it.note)+'</p>':'')+(it.url?'<a class="lk" href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.label||'公式')+' ↗</a>':'')+'</div><button type="button" class="x" aria-label="閉じる">×</button></div>';
-  d.hidden=false;
+  ozPopShow(d);
 }
 function getFeed(url,cb){
   var key='ocfeed:'+url,old=null;
