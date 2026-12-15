@@ -148,43 +148,62 @@ function onContactSubmit(e) {
 
 
 /**
- * 2026.12.15 の修正（すでにあるフォームを直す。1回だけ実行）
+ * 2026.12.15 の修正（すでにあるフォームを直す）
  *  ・見出し「あなたについて」を消す
- *  ・「企業・団体名」「部署」「役職」を、最初のページの「個人／法人」のすぐ下に出す（企業・団体の方だけ記入）
+ *  ・「個人／法人」で「企業・団体として」を選んだ人だけ、次のページで
+ *    「企業・団体名」「部署」「役職」を聞く（「個人として」を選んだ人には出ない）
+ *  ・そのあとは全員「お住まい」「お問い合わせの種類」へ進み、これまでどおり種類ごとに分かれる
  *  ・最後に「個人情報の取り扱い」への同意（必須）を足す
  *  ・「企業・団体として関わりたい方へ」のページには「関心のあるテーマ」だけが残る
  * 会員ID（LINEから自動で入る欄）や、ほかの項目はそのまま。回答の行き先・通知メールも変わりません。
+ * 途中まで直したフォームに実行しても、足りないところだけ直します。
  */
 function updateForm20261215() {
   const id = PropertiesService.getScriptProperties().getProperty('FORM_ID');
   if (!id) throw new Error('FORM_ID がありません。フォームを作ったプロジェクトで実行してください');
   const form = FormApp.openById(id);
   const find = t => form.getItems().filter(i => i.getTitle() === t)[0];
-  if (find('個人情報の取り扱い')) throw new Error('すでに修正済みです（2回目は実行しないでください）');
+  if (find('企業・団体について')) throw new Error('すでに修正済みです（2回目は実行しないでください）');
 
   // 見出し「あなたについて」を消す
   const head = form.getItems(FormApp.ItemType.SECTION_HEADER).filter(i => i.getTitle() === 'あなたについて')[0];
   if (head) form.deleteItem(head);
 
-  // 企業・団体名／部署／役職 を「個人／法人」の下へ
-  const company = find('会社・団体名');
-  const dept = find('部署・役職');
   const kind = find('個人／法人');
-  if (!company || !kind) throw new Error('「会社・団体名」または「個人／法人」の欄が見つかりません');
-  company.asTextItem().setTitle('企業・団体名').setRequired(false)
-    .setHelpText('企業・団体としてお問い合わせの方はご記入ください');
+  const company = find('会社・団体名') || find('企業・団体名');
+  const live = find('お住まい');
+  if (!kind || !company || !live) throw new Error('「個人／法人」「会社・団体名」「お住まい」のどれかが見つかりません');
+
+  // 企業・団体名／部署／役職（企業・団体の方だけのページ）
+  company.asTextItem().setTitle('企業・団体名').setRequired(true).setHelpText('');
+  const dept = find('部署・役職') || find('部署');
   if (dept) dept.asTextItem().setTitle('部署').setRequired(false);
-  const role = form.addTextItem().setTitle('役職');
+  const role = find('役職') || form.addTextItem().setTitle('役職');
+
+  // 並び：個人／法人 → [企業・団体について] 企業・団体名・部署・役職 → [お問い合わせについて] お住まい・種類 …
+  const pOrg = form.addPageBreakItem().setTitle('企業・団体について');
+  const pMain = form.addPageBreakItem().setTitle('お問い合わせについて');
   let at = kind.getIndex() + 1;
-  form.moveItem(company.getIndex(), at++);
-  if (dept) form.moveItem(find('部署').getIndex(), at++);
-  form.moveItem(role.getIndex(), at++);
+  [pOrg, company, dept, role, pMain].filter(Boolean).forEach(it => form.moveItem(it.getIndex(), at++));
+  // 「お住まい」「お問い合わせの種類」は「お問い合わせについて」のページへ
+  const type = find('お問い合わせの種類');
+  form.moveItem(live.getIndex(), at++);
+  if (type) form.moveItem(type.getIndex(), at++);
+
+  // 分岐：個人として → お問い合わせについて ／ 企業・団体として → 企業・団体について
+  const k = kind.asMultipleChoiceItem();
+  k.setChoices(k.getChoices().map(c =>
+    k.createChoice(c.getValue(), c.getValue().indexOf('企業') >= 0 ? pOrg : pMain)));
 
   // 個人情報の取り扱い（最後・必須）
-  const ok = form.addCheckboxItem().setTitle('個人情報の取り扱い').setRequired(true)
-    .setHelpText(
-      'ご記入いただいた個人情報は、お問い合わせへの回答と、大洲カンパニーからのご連絡のためだけに使います。' +
-      '法令にもとづく場合を除き、ご本人の同意なく第三者に提供することはありません。');
-  ok.setChoiceValues(['上記の個人情報の取り扱いに同意する']);
+  if (!find('個人情報の取り扱い')) {
+    form.addCheckboxItem().setTitle('個人情報の取り扱い').setRequired(true)
+      .setHelpText(
+        'ご記入いただいた個人情報は、お問い合わせへの回答と、大洲カンパニーからのご連絡のためだけに使います。' +
+        '法令にもとづく場合を除き、ご本人の同意なく第三者に提供することはありません。')
+      .setChoiceValues(['上記の個人情報の取り扱いに同意する']);
+  }
+
+  form.getItems().forEach((it, i) => Logger.log(i + '. ' + it.getType() + '　' + it.getTitle()));
   Logger.log('修正しました：' + form.getEditUrl());
 }
