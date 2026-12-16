@@ -44,12 +44,8 @@ html body #calMon b{font-size:30px !important;font-weight:900}
 .cal-nv{appearance:none;border:0;background:var(--oc-yellow,#ffc91f);color:var(--oc-navy,#004896);width:40px;height:40px;border-radius:50%;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .cal-nv:disabled{background:#e5e7eb;color:#9ca3af;cursor:default}
 .cal-g .e{min-height:44px}
-/* カードは横一列に並べ、横にスクロールして今後の予定をすべて見る */
-html body #tdySoon.evs.rl{position:relative;display:flex !important;overflow-x:auto;scroll-snap-type:x proximity;gap:22px;padding:30px 16px 14px 20px;margin:0 -16px !important;scroll-padding-left:20px;-webkit-overflow-scrolling:touch}
-html body #tdySoon.evs.rl > .ev:nth-child(n):nth-child(n){flex:0 0 260px;max-width:78vw;scroll-snap-align:start;margin:0 !important}
-html body #tdySoon.evs.rl > .ev.hl{outline:3px solid var(--oc-yellow,#ffc91f);outline-offset:2px}
-html body #tdySoon.evs.rl > .empty{flex:1 0 100%}
-.rl-hint{font-size:12.5px;color:var(--oc-navy,#004896);text-align:right;margin:2px 0 0;font-weight:700}
+/* カレンダーの日を押したとき、その行事のカードを少し光らせる */
+html body #tdySoon > .ev.hl{outline:3px solid var(--oc-yellow,#ffc91f);outline-offset:2px}
 .cal{border:1px solid var(--line);border-radius:12px;padding:12px 10px 8px;background:#fff;margin:0 0 4px}
 .cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0}
 .cal-g .w{font-size:11px;color:var(--sub);text-align:center;padding:0 0 4px}
@@ -200,8 +196,7 @@ details img{display:block;width:calc(100% - 24px);margin:0 12px 12px;aspect-rati
 <div class="cal-g" id="calGrid"></div>
 <p class="cal-l"><i></i>行事が始まる日。押すとその行事へ</p>
 </div>
-<div id="tdySoon" class="evs rl"></div>
-<p class="rl-hint" id="rlHint" hidden>横にスクロールすると、この先の予定をすべて見られます →</p>
+<div id="tdySoon" class="evs"></div>
 <script type="application/json" id="kyouData">
 {
 "checked": "2026-09-28",
@@ -322,8 +317,7 @@ function card(e,on){
 function dedupe(html){var seen={};return html.replace(/id="ev-([0-9-]+)"/g,function(m,d){if(seen[d])return '';seen[d]=1;return m})}
 document.getElementById('tdyNow').innerHTML=nowEv.length?'<div class="nowbox">'+nowEv.map(function(e){return card(e,true)}).join('')+'</div>':'<p class="empty">きょう開かれている行事は、台帳には載っていません。下の「季節の見どころ」で、いまの季節をどうぞ。</p>';
 document.getElementById('tdySoon').innerHTML=soonEv.length?dedupe(soonEv.map(function(e){return card(e,false)}).join('')):'<p class="empty">この先の行事は、まだ載っていません。</p>';
-var rl=document.getElementById('tdySoon'),hint=document.getElementById('rlHint');
-function fitHint(){hint.hidden=!(rl.scrollWidth>rl.clientWidth+4)}fitHint();if(!window.__ozHint){window.__ozHint=1;window.addEventListener('resize',function(){var r=document.getElementById('tdySoon'),h=document.getElementById('rlHint');h.hidden=!(r.scrollWidth>r.clientWidth+4)})}
+var rl=document.getElementById('tdySoon');
 
 
 // カレンダー：1か月ぶん。◀▶で月を送る（いまの月より前には戻らない。先は予定がある最後の月まで）
@@ -349,12 +343,12 @@ function draw(){
   }
   g.innerHTML=h;
 }
-// カードの列を、その日の行事が左端に来るまで横に送る（ページは縦に動かさない）
-function slideTo(card,mark){if(!card)return;rl.scrollTo({left:Math.max(0,card.offsetLeft-20),behavior:'smooth'});if(mark){[].forEach.call(rl.querySelectorAll('.hl'),function(x){x.classList.remove('hl')});card.classList.add('hl');setTimeout(function(){card.classList.remove('hl')},1600)}}
-function go(step){cm=new Date(cm.getFullYear(),cm.getMonth()+step,1);draw();var p=ymd(cm).slice(0,7),c=[].filter.call(rl.querySelectorAll('.ev'),function(x){return (x.id||'').indexOf('ev-'+p)===0||x.dataset.s&&x.dataset.s.indexOf(p)===0})[0];slideTo(c,false)}
+// カレンダーの日を押したら、その行事のカードを少し光らせる
+function slideTo(card,mark){if(!card)return;if(mark){[].forEach.call(rl.querySelectorAll('.hl'),function(x){x.classList.remove('hl')});card.classList.add('hl');setTimeout(function(){card.classList.remove('hl')},1600)}}
+function go(step){cm=new Date(cm.getFullYear(),cm.getMonth()+step,1);draw()}
 pv.onclick=function(){go(-1)};nx.onclick=function(){go(1)};
 draw();
-g.onclick=function(ev){var b=ev.target.closest('.d.has');if(!b)return;var t=document.getElementById(b.dataset.go);if(t){var r=rl.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)rl.scrollIntoView({behavior:'smooth',block:'center'});slideTo(t,true)}};
+g.onclick=function(ev){var b=ev.target.closest('.d.has');if(!b)return;var t=document.getElementById(b.dataset.go);if(t){t.scrollIntoView({behavior:'smooth',block:'start'});slideTo(t,true)}};
 var nl=document.getElementById('nowLine');if(nl){nl.innerHTML='';nl.hidden=true;if(nowEv.length){var na=document.createElement('a');na.href='#today';na.textContent='きょう：'+nowEv[0].title+(nowEv.length>1?' ほか'+(nowEv.length-1)+'件':'')+' ↓';nl.appendChild(na);nl.hidden=false}}
 }
 window.ozRenderEvents=ozEv;
