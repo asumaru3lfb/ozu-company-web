@@ -36,7 +36,20 @@ a{color:var(--blue)}
 footer{font-size:11px;color:var(--sub);text-align:center;padding:14px 18px 30px;line-height:1.8;background:var(--paper)}
 
 /* ── このページの部品 ── */
-/* 2週間のカレンダー（行事が始まる日に点。押すとその行事へ） */
+/* 今後のイベント予定：月ごとのカレンダー（◀▶で月を送る。行事が始まる日に点。押すとその行事のカードへ） */
+.cal-h{display:flex;align-items:center;justify-content:center;gap:28px;margin:0 0 12px}
+.cal-m{margin:0;text-align:center;line-height:1.25;font-weight:900;color:var(--oc-navy,#004896)}
+html body #calMon small{display:block;font-size:15px !important;font-weight:700;color:var(--oc-navy,#004896) !important}
+html body #calMon b{font-size:30px !important;font-weight:900}
+.cal-nv{appearance:none;border:0;background:var(--oc-yellow,#ffc91f);color:var(--oc-navy,#004896);width:40px;height:40px;border-radius:50%;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.cal-nv:disabled{background:#e5e7eb;color:#9ca3af;cursor:default}
+.cal-g .e{min-height:44px}
+/* カードは横一列に並べ、横にスクロールして今後の予定をすべて見る */
+html body #tdySoon.evs.rl{position:relative;display:flex !important;overflow-x:auto;scroll-snap-type:x proximity;gap:22px;padding:30px 16px 14px 20px;margin:0 -16px !important;scroll-padding-left:20px;-webkit-overflow-scrolling:touch}
+html body #tdySoon.evs.rl > .ev:nth-child(n):nth-child(n){flex:0 0 260px;max-width:78vw;scroll-snap-align:start;margin:0 !important}
+html body #tdySoon.evs.rl > .ev.hl{outline:3px solid var(--oc-yellow,#ffc91f);outline-offset:2px}
+html body #tdySoon.evs.rl > .empty{flex:1 0 100%}
+.rl-hint{font-size:12.5px;color:var(--oc-navy,#004896);text-align:right;margin:2px 0 0;font-weight:700}
 .cal{border:1px solid var(--line);border-radius:12px;padding:12px 10px 8px;background:#fff;margin:0 0 4px}
 .cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0}
 .cal-g .w{font-size:11px;color:var(--sub);text-align:center;padding:0 0 4px}
@@ -176,17 +189,19 @@ details img{display:block;width:calc(100% - 24px);margin:0 12px 12px;aspect-rati
 <script src="../assets/ozt.js"></script><!-- Google Tag Manager（合言葉 ?ozt= を消す ozt.js のあとに読む） --><script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-W75N2ZC6');</script></head><body><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W75N2ZC6" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <header class="oc-hd" id="oc-hd"><div class="oc-in" id="oc-bar"><a class="oc-brand" href="../"><img src="../assets/oc-logo.png" alt="大洲カンパニーのロゴ" width="180" height="157">大洲カンパニー</a><nav class="oc-nav" aria-label="メイン"><a href="../#about">大洲カンパニーとは</a><a href="../#can">できること</a><a href="../ozu555.html">OZU 555 PROJECT</a><a href="https://docs.google.com/forms/d/e/1FAIpQLSdtpcD2AVIDRpnaTf-ipNMQFQNbYWm8xONBHPD3l1qbrl_pMA/viewform?usp=dialog" target="_blank" rel="noopener">お問い合わせ</a></nav><span class="oc-r"><a class="oc-pill" href="https://lin.ee/Qt3QNA4" target="_blank" rel="noopener">LINE登録</a><button type="button" class="oc-burger" id="oc-burger" aria-label="メニューを開く" aria-expanded="false" aria-controls="oc-mnav"><i></i><i></i><i></i></button></span></div><nav class="oc-mnav" id="oc-mnav" hidden aria-label="メニュー"><a href="../">TOP</a><span class="oc-mlab">大洲とのかかわり方</span><span class="oc-mcur" aria-current="page">ディスカバー大洲<small>いま見ているページ</small></span><a href="../machibito/">まちびとファイル<small>どんな人に会える？</small></a><a href="../guide/">関わり方ガイド<small>自分にできることは？</small></a><a href="../work/">ワーク＆スタディ<small>仕事や学びで関われる？</small></a><a href="../data/">まちづくりデータ<small>まちはどこへ向かう？</small></a><a href="../seido/">つながる制度<small>どんな制度を使える？</small></a><a class="oc-msep" href="../ozu555.html">OZU 555 PROJECT</a><a href="https://docs.google.com/forms/d/e/1FAIpQLSdtpcD2AVIDRpnaTf-ipNMQFQNbYWm8xONBHPD3l1qbrl_pMA/viewform?usp=dialog" target="_blank" rel="noopener">お問い合わせ</a></nav></header>
 <nav class="oc-crumb" aria-label="現在地"><a href="../">TOP</a><span aria-hidden="true">＞</span><span aria-current="page">ディスカバー大洲</span></nav>
-<header class="page-band"><img src="../pages/photos/d_bfaf2055.jpg" alt="緑の肱川をゆく屋形船"><div class="tt"><h1>ディスカバー大洲</h1><p class="question">大洲で何を体験できる？</p></div></header><p class="lede">きょうの行事と、この先2週間の予定。城に泊まる、まちを歩く体験と、季節の見どころまで。申し込みと予約は、各行事・施設の案内から。</p><p class="now1" id="nowLine" hidden></p><nav class="page-index" aria-label="このページの節"><a href="#today"><i>1</i>きょう</a><a href="#soon"><i>2</i>予定</a><a href="#stay"><i>3</i>泊まる</a><a href="#monthly"><i>4</i>毎月</a><a href="#seasons"><i>5</i>季節</a><a href="#more"><i>6</i>読み物</a></nav>
+<header class="page-band"><img src="../pages/photos/d_bfaf2055.jpg" alt="緑の肱川をゆく屋形船"><div class="tt"><h1>ディスカバー大洲</h1><p class="question">大洲で何を体験できる？</p></div></header><p class="lede">きょうの行事と、今後のイベント予定。城に泊まる、まちを歩く体験と、季節の見どころまで。申し込みと予約は、各行事・施設の案内から。</p><p class="now1" id="nowLine" hidden></p><nav class="page-index" aria-label="このページの節"><a href="#today"><i>1</i>きょう</a><a href="#soon"><i>2</i>予定</a><a href="#stay"><i>3</i>泊まる</a><a href="#monthly"><i>4</i>毎月</a><a href="#seasons"><i>5</i>季節</a><a href="#more"><i>6</i>読み物</a></nav>
 <div class="wrap">
-<div class="sec" id="today" style="margin-top:22px"><h2><i>1</i>きょうの大洲</h2><p class="s" id="heroSub">季節の見どころと、この先2週間の行事</p></div>
+<div class="sec" id="today" style="margin-top:22px"><h2><i>1</i>きょうの大洲</h2><p class="s" id="heroSub">季節の見どころと、今後のイベント予定</p></div>
 <div id="tdyNow"></div>
 
-<div class="sec" id="soon"><div class="hrow"><h2><i>2</i>この先2週間</h2><span class="cnt">9月28日に確認</span></div></div>
-<div class="cal" aria-label="この先2週間のカレンダー">
+<div class="sec" id="soon"><div class="hrow"><h2><i>2</i>今後のイベント予定</h2></div></div>
+<div class="cal" aria-label="今後のイベント予定のカレンダー">
+<div class="cal-h"><button type="button" class="cal-nv" id="calPrev" aria-label="前の月へ"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M10 1.5 3.5 7 10 12.5z" fill="currentColor"/></svg></button><p class="cal-m" id="calMon" aria-live="polite"></p><button type="button" class="cal-nv" id="calNext" aria-label="次の月へ"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 1.5 10.5 7 4 12.5z" fill="currentColor"/></svg></button></div>
 <div class="cal-g" id="calGrid"></div>
 <p class="cal-l"><i></i>行事が始まる日。押すとその行事へ</p>
 </div>
-<div id="tdySoon" class="evs"></div>
+<div id="tdySoon" class="evs rl"></div>
+<p class="rl-hint" id="rlHint" hidden>横にスクロールすると、この先の予定をすべて見られます →</p>
 <script type="application/json" id="kyouData">
 {
 "checked": "2026-09-28",
@@ -264,7 +279,7 @@ details img{display:block;width:calc(100% - 24px);margin:0 12px 12px;aspect-rati
 <div class="mc" data-m="12"><div class="ph"><img src="../pages/photos/d_8237f5eb.jpg" alt="肱川を海へ流れ下る霧" loading="lazy"><span class="mo">12月</span><span class="cap">肱川あらし</span></div><div class="bd"><p class="en">DECEMBER</p><h3>朝霧の底の、年の瀬</h3>
 <div class="it"><p class="wh">冬期</p><h4>肱川あらしと雲海<span class="chip">見頃</span></h4><p>冬の大洲の主役。早起きした人だけが見られる景色です。</p></div></div></div>
 </div>
-<p class="legend"><span class="chip" style="margin:0 2px 0 0">例年</span>は毎年行われている行事（日程は年によって変わります）、<span class="chip" style="margin:0 2px 0 0">見頃</span>は気象・季節ものです。その年の日付は、上の「この先2週間」と各行事の案内でご確認ください。</p>
+<p class="legend"><span class="chip" style="margin:0 2px 0 0">例年</span>は毎年行われている行事（日程は年によって変わります）、<span class="chip" style="margin:0 2px 0 0">見頃</span>は気象・季節ものです。その年の日付は、上の「今後のイベント予定」と各行事の案内でご確認ください。</p>
 <p class="vz"><a href="https://jp.visitozu.com/" target="_blank" rel="noopener">その他の大洲の情報は、大洲市公式観光情報サイト<b>Visit Ozu</b>にて ↗</a></p>
 <nav class="next" aria-label="あわせて見る"><p class="lb">あわせて見る</p><a href="../machibito/#jump"><span><b>まちびとファイル</b><small>会いに行ける人を、分類から探す</small></span></a><a href="../guide/#now"><span><b>関わり方ガイド</b><small>いま参加できること</small></span></a><a href="../seido/#iju"><span><b>つながる制度</b><small>移り住む：お試し住宅・城下町の宿</small></span></a></nav>
 <p class="note">「365日観光カレンダー」は「おおず未来のまちづくり構想」（2026年3月）の観光アクションに掲げられた取り組みです。行事の時期は年によって変わります。確定日程は各行事の案内でご確認ください。</p>
@@ -282,7 +297,7 @@ function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+
 function add(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)}
 function pd(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
 function esc(t){var e=document.createElement('div');e.textContent=t||'';return e.innerHTML}
-var today=ymd(jst),limit=ymd(add(jst,14)),M=jst.getMonth()+1;
+var today=ymd(jst),M=jst.getMonth()+1;
 var names={1:'朝霧と静かな城下町の季節',2:'雲海の季節',3:'春待ちの季節',4:'大洲城の桜の季節',5:'新緑の季節',6:'鵜飼が開幕する季節',7:'かがり火と川風の季節',8:'いもたきが始まる季節',9:'いもたきと秋の入口',10:'祭りと実りの季節',11:'紅葉と肱川あらしの季節',12:'朝霧の底の年の瀬'};
 document.getElementById('heroSub').textContent=M+'月'+jst.getDate()+'日（'+W[jst.getDay()]+'）　いまは、'+names[M];
 
@@ -290,7 +305,7 @@ document.getElementById('heroSub').textContent=M+'月'+jst.getDate()+'日（'+W[
 function ozEv(data){
 data=data||{events:[]};data.events=data.events||[];
 var nowEv=data.events.filter(function(e){return e.start<=today&&today<=e.end});
-var soonEv=data.events.filter(function(e){return e.start>today&&e.start<=limit});
+var soonEv=data.events.filter(function(e){return e.start>today}).sort(function(a,b){return a.start<b.start?-1:a.start>b.start?1:0});
 
 function card(e,on){
   var s=pd(e.start),en=pd(e.end),db;
@@ -298,32 +313,48 @@ function card(e,on){
   else if(on){db='<div class="db on"><small>きょう</small><b>'+s.getDate()+'日</b><span>（'+W[s.getDay()]+'）</span></div>'}
   else if(e.start!==e.end){db='<div class="db rng"><span>'+(s.getMonth()+1)+'/'+s.getDate()+'</span><small>から</small><span>'+(en.getMonth()+1)+'/'+en.getDate()+'</span></div>'}/* 数日にまたがる：上に始まり、まん中に「から」、下に終わり。曜日は出さない */
   else{db='<div class="db one"><b>'+(s.getMonth()+1)+'/'+s.getDate()+'</b></div>'}/* 1日だけ：「12/13」 */
-  var meta=on?[e.time,e.place].filter(Boolean).join('・'):(e.place||'');/* この先2週間はタイトルと場所だけ */
+  var meta=on?[e.time,e.place].filter(Boolean).join('・'):(e.place||'');/* 今後の予定はタイトルと場所だけ */
   var go=e.apply||e.src,lab='';if(e.apply){lab='申し込み・くわしく'}else{try{var hn=new URL(e.src).hostname;lab=hn.indexOf('city.ozu')>=0?'大洲市の案内':''}catch(x){}}/* 主催・問い合わせの名前はボタンに出さない */
   var tg=go?'a':'div',hr=go?' href="'+esc(go)+'" target="_blank" rel="noopener"':'';
-  return '<'+tg+' class="ev" id="ev-'+e.start+'"'+hr+'>'+db+'<div><h3>'+esc(e.title)+(e.kind==='予定'?'<span class="tag prep">日程は予定</span>':'')+'</h3><p class="mt">'+esc(meta)+'</p>'+(on&&e.note?'<p class="nt">'+esc(e.note)+'</p>':'')+(on&&go&&lab?'<span class="sr">'+esc(lab)+' ↗</span>':'')+'</div></'+tg+'>';
+  return '<'+tg+' class="ev" id="ev-'+e.start+'" data-s="'+e.start+'"'+hr+'>'+db+'<div><h3>'+esc(e.title)+(e.kind==='予定'?'<span class="tag prep">日程は予定</span>':'')+'</h3><p class="mt">'+esc(meta)+'</p>'+(on&&e.note?'<p class="nt">'+esc(e.note)+'</p>':'')+(on&&go&&lab?'<span class="sr">'+esc(lab)+' ↗</span>':'')+'</div></'+tg+'>';
 }
 // 同じ日に始まる行事が2件あるとき、カレンダーから飛ぶ先は最初の1件にする
 function dedupe(html){var seen={};return html.replace(/id="ev-([0-9-]+)"/g,function(m,d){if(seen[d])return '';seen[d]=1;return m})}
 document.getElementById('tdyNow').innerHTML=nowEv.length?'<div class="nowbox">'+nowEv.map(function(e){return card(e,true)}).join('')+'</div>':'<p class="empty">きょう開かれている行事は、台帳には載っていません。下の「季節の見どころ」で、いまの季節をどうぞ。</p>';
-document.getElementById('tdySoon').innerHTML=soonEv.length?dedupe(soonEv.map(function(e){return card(e,false)}).join('')):'<p class="empty">この先2週間に始まる行事は、まだ載っていません。</p>';
+document.getElementById('tdySoon').innerHTML=soonEv.length?dedupe(soonEv.map(function(e){return card(e,false)}).join('')):'<p class="empty">この先の行事は、まだ載っていません。</p>';
+var rl=document.getElementById('tdySoon'),hint=document.getElementById('rlHint');
+function fitHint(){hint.hidden=!(rl.scrollWidth>rl.clientWidth+4)}fitHint();if(!window.__ozHint){window.__ozHint=1;window.addEventListener('resize',function(){var r=document.getElementById('tdySoon'),h=document.getElementById('rlHint');h.hidden=!(r.scrollWidth>r.clientWidth+4)})}
 
 
-// カレンダー：今週の日曜から3週ぶん。点は「この先2週間」に始まる行事の日だけ
+// カレンダー：1か月ぶん。◀▶で月を送る（いまの月より前には戻らない。先は予定がある最後の月まで）
 var starts={};soonEv.forEach(function(e){starts[e.start]=1});
-var g=document.getElementById('calGrid'),h='';
-for(var i=0;i<7;i++){h+='<div class="w'+(i===0?' su':i===6?' sa':'')+'">'+W[i]+'</div>'}
-var first=add(jst,-jst.getDay());
-for(var k=0;k<21;k++){
-  var d=add(first,k),key=ymd(d),cls='d',lab='';
-  if(key===today)cls+=' today';
-  if(key<today||key>limit)cls+=' out';
-  if(starts[key])cls+=' has';
-  if(d.getDate()===1||k===0)lab='<small>'+(d.getMonth()+1)+'月</small>';
-  h+='<button type="button" class="'+cls+'"'+(starts[key]?' data-go="ev-'+key+'" aria-label="'+(d.getMonth()+1)+'月'+d.getDate()+'日の行事へ"':' tabindex="-1" aria-hidden="true"')+'>'+lab+'<b>'+d.getDate()+'</b><i></i></button>';
+var g=document.getElementById('calGrid'),mon=document.getElementById('calMon'),pv=document.getElementById('calPrev'),nx=document.getElementById('calNext');
+var minM=new Date(jst.getFullYear(),jst.getMonth(),1),maxM=minM;
+if(soonEv.length){var le=pd(soonEv[soonEv.length-1].start);le=new Date(le.getFullYear(),le.getMonth(),1);if(le>maxM)maxM=le}
+var cm=window.__ozCalM&&window.__ozCalM>=minM&&window.__ozCalM<=maxM?window.__ozCalM:minM;
+function draw(){
+  window.__ozCalM=cm;
+  mon.innerHTML='<small>'+cm.getFullYear()+'年</small><b>'+(cm.getMonth()+1)+'月</b>';
+  pv.disabled=cm<=minM;nx.disabled=cm>=maxM;
+  var h='';
+  for(var i=0;i<7;i++){h+='<div class="w'+(i===0?' su':i===6?' sa':'')+'">'+W[i]+'</div>'}
+  for(var j=0;j<cm.getDay();j++){h+='<div class="e" aria-hidden="true"></div>'}
+  var n=new Date(cm.getFullYear(),cm.getMonth()+1,0).getDate();
+  for(var k=1;k<=n;k++){
+    var d=new Date(cm.getFullYear(),cm.getMonth(),k),key=ymd(d),cls='d';
+    if(key===today)cls+=' today';
+    if(key<today)cls+=' out';
+    if(starts[key])cls+=' has';
+    h+='<button type="button" class="'+cls+'"'+(starts[key]?' data-go="ev-'+key+'" aria-label="'+(d.getMonth()+1)+'月'+d.getDate()+'日の行事へ"':' tabindex="-1" aria-hidden="true"')+'><b>'+d.getDate()+'</b><i></i></button>';
+  }
+  g.innerHTML=h;
 }
-g.innerHTML=h;
-g.onclick=function(ev){var b=ev.target.closest('.d.has');if(!b)return;var t=document.getElementById(b.dataset.go);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})};
+// カードの列を、その日の行事が左端に来るまで横に送る（ページは縦に動かさない）
+function slideTo(card,mark){if(!card)return;rl.scrollTo({left:Math.max(0,card.offsetLeft-20),behavior:'smooth'});if(mark){[].forEach.call(rl.querySelectorAll('.hl'),function(x){x.classList.remove('hl')});card.classList.add('hl');setTimeout(function(){card.classList.remove('hl')},1600)}}
+function go(step){cm=new Date(cm.getFullYear(),cm.getMonth()+step,1);draw();var p=ymd(cm).slice(0,7),c=[].filter.call(rl.querySelectorAll('.ev'),function(x){return (x.id||'').indexOf('ev-'+p)===0||x.dataset.s&&x.dataset.s.indexOf(p)===0})[0];slideTo(c,false)}
+pv.onclick=function(){go(-1)};nx.onclick=function(){go(1)};
+draw();
+g.onclick=function(ev){var b=ev.target.closest('.d.has');if(!b)return;var t=document.getElementById(b.dataset.go);if(t){var r=rl.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)rl.scrollIntoView({behavior:'smooth',block:'center'});slideTo(t,true)}};
 var nl=document.getElementById('nowLine');if(nl){nl.innerHTML='';nl.hidden=true;if(nowEv.length){var na=document.createElement('a');na.href='#today';na.textContent='きょう：'+nowEv[0].title+(nowEv.length>1?' ほか'+(nowEv.length-1)+'件':'')+' ↓';nl.appendChild(na);nl.hidden=false}}
 }
 window.ozRenderEvents=ozEv;
