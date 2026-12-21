@@ -454,7 +454,7 @@ ready(function(){
       if(day)evs=[].filter.call(soon.querySelectorAll('.ev'),function(v){return v.dataset.s<=day&&day<=v.dataset.e});
       else if(first){evs.push(first);var nx=first.nextElementSibling,t=first.querySelector('.db');
         while(nx&&nx.classList.contains('ev')&&!nx.id){var u=nx.querySelector('.db');if(t&&u&&t.textContent===u.textContent){evs.push(nx);nx=nx.nextElementSibling}else break}}
-      var p=key.split('-');pop.querySelector('h4').textContent=(+p[1])+'月'+(+p[2])+'日'+(day?'の行事':'に始まる行事');
+      var p=key.split('-');pop.querySelector('h4').textContent=(+p[1])+'月'+(+p[2])+'日に開催される行事';
       var body=pop.querySelector('.oc-body');body.innerHTML='';
       evs.forEach(function(v){var c=v.cloneNode(true);c.removeAttribute('id');body.appendChild(c)});
       pop.hidden=false;pop.querySelector('.oc-x').focus();
