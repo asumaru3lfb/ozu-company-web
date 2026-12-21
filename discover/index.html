@@ -300,7 +300,7 @@ document.getElementById('heroSub').textContent=M+'月'+jst.getDate()+'日（'+W[
 function ozEv(data){
 data=data||{events:[]};data.events=data.events||[];
 var nowEv=data.events.filter(function(e){return e.start<=today&&today<=e.end});
-var soonEv=data.events.filter(function(e){return e.start>today}).sort(function(a,b){return a.start<b.start?-1:a.start>b.start?1:0});
+var soonEv=data.events.filter(function(e){return e.end>today})/* あすより後に開かれる日がある行事（きょう始まって、あすも続くものも） */.sort(function(a,b){return a.start<b.start?-1:a.start>b.start?1:0});
 
 function card(e,on){
   var s=pd(e.start),en=pd(e.end),db;
@@ -311,7 +311,7 @@ function card(e,on){
   var meta=on?[e.time,e.place].filter(Boolean).join('・'):(e.place||'');/* 今後の予定はタイトルと場所だけ */
   var go=e.apply||e.src,lab='';if(e.apply){lab='申し込み・くわしく'}else{try{var hn=new URL(e.src).hostname;lab=hn.indexOf('city.ozu')>=0?'大洲市の案内':''}catch(x){}}/* 主催・問い合わせの名前はボタンに出さない */
   var tg=go?'a':'div',hr=go?' href="'+esc(go)+'" target="_blank" rel="noopener"':'';
-  return '<'+tg+' class="ev" id="ev-'+e.start+'" data-s="'+e.start+'"'+hr+'>'+db+'<div><h3>'+esc(e.title)+(e.kind==='予定'?'<span class="tag prep">日程は予定</span>':'')+'</h3><p class="mt">'+esc(meta)+'</p>'+(on&&e.note?'<p class="nt">'+esc(e.note)+'</p>':'')+(on&&go&&lab?'<span class="sr">'+esc(lab)+' ↗</span>':'')+'</div></'+tg+'>';
+  return '<'+tg+' class="ev" id="ev-'+e.start+'" data-s="'+e.start+'" data-e="'+e.end+'"'+hr+'>'+db+'<div><h3>'+esc(e.title)+(e.kind==='予定'?'<span class="tag prep">日程は予定</span>':'')+'</h3><p class="mt">'+esc(meta)+'</p>'+(on&&e.note?'<p class="nt">'+esc(e.note)+'</p>':'')+(on&&go&&lab?'<span class="sr">'+esc(lab)+' ↗</span>':'')+'</div></'+tg+'>';
 }
 // 同じ日に始まる行事が2件あるとき、カレンダーから飛ぶ先は最初の1件にする
 function dedupe(html){var seen={};return html.replace(/id="ev-([0-9-]+)"/g,function(m,d){if(seen[d])return '';seen[d]=1;return m})}
@@ -320,10 +320,12 @@ var rl=document.getElementById('tdySoon');
 
 
 // カレンダー：1か月ぶん。◀▶で月を送る（いまの月より前には戻らない。先は予定がある最後の月まで）
-var starts={};soonEv.forEach(function(e){starts[e.start]=1});
+/* 青い丸：行事が開かれる日すべて（数日にまたがるものは、その日数ぶん）。きょう以前の日はつけない */
+var tmr=ymd(new Date(jst.getFullYear(),jst.getMonth(),jst.getDate()+1)),starts={};
+soonEv.forEach(function(e){var d=pd(e.start>tmr?e.start:tmr),last=e.end;for(var q=0;q<400&&ymd(d)<=last;q++){starts[ymd(d)]=1;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)}});
 var g=document.getElementById('calGrid'),mon=document.getElementById('calMon'),pv=document.getElementById('calPrev'),nx=document.getElementById('calNext');
 var minM=new Date(jst.getFullYear(),jst.getMonth(),1),maxM=minM;
-if(soonEv.length){var le=pd(soonEv[soonEv.length-1].start);le=new Date(le.getFullYear(),le.getMonth(),1);if(le>maxM)maxM=le}
+soonEv.forEach(function(e){var le=pd(e.end);le=new Date(le.getFullYear(),le.getMonth(),1);if(le>maxM)maxM=le});/* 先は、行事が開かれる最後の月まで */
 var cm=window.__ozCalM&&window.__ozCalM>=minM&&window.__ozCalM<=maxM?window.__ozCalM:minM;
 function draw(){
   window.__ozCalM=cm;
@@ -338,19 +340,19 @@ function draw(){
     if(key===today)cls+=' today';
     if(key<today)cls+=' out';
     if(starts[key])cls+=' has';
-    h+='<button type="button" class="'+cls+'"'+(starts[key]?' data-go="ev-'+key+'" aria-label="'+(d.getMonth()+1)+'月'+d.getDate()+'日の行事へ"':' tabindex="-1" aria-hidden="true"')+'><b>'+d.getDate()+'</b><i></i></button>';
+    h+='<button type="button" class="'+cls+'"'+(starts[key]?' data-go="ev-'+key+'" data-day="'+key+'" aria-label="'+(d.getMonth()+1)+'月'+d.getDate()+'日の行事へ"':' tabindex="-1" aria-hidden="true"')+'><b>'+d.getDate()+'</b><i></i></button>';
   }
   g.innerHTML=h;
-  // カードは、カレンダーに出している月に始まる行事だけ（今月は、きょうより後のもの）
-  var pm=ymd(cm).slice(0,7),mEv=soonEv.filter(function(e){return e.start.slice(0,7)===pm});
-  rl.innerHTML=mEv.length?dedupe(mEv.map(function(e){return card(e,false)}).join('')):'<p class="empty">'+(cm.getMonth()+1)+'月に始まる行事は、まだ載っていません。</p>';
+  // カードは、カレンダーに出している月に開かれる日がある行事だけ（月をまたぐものは両方の月に。今月は、あすより後も続くもの）
+  var pm=ymd(cm).slice(0,7),mEv=soonEv.filter(function(e){return e.start.slice(0,7)<=pm&&pm<=e.end.slice(0,7)});
+  rl.innerHTML=mEv.length?dedupe(mEv.map(function(e){return card(e,false)}).join('')):'<p class="empty">'+(cm.getMonth()+1)+'月の行事は、まだ載っていません。</p>';
 }
 // カレンダーの日を押したら、その行事のカードを少し光らせる
 function slideTo(card,mark){if(!card)return;if(mark){[].forEach.call(rl.querySelectorAll('.hl'),function(x){x.classList.remove('hl')});card.classList.add('hl');setTimeout(function(){card.classList.remove('hl')},1600)}}
 function go(step){cm=new Date(cm.getFullYear(),cm.getMonth()+step,1);draw()}
 pv.onclick=function(){go(-1)};nx.onclick=function(){go(1)};
 draw();
-g.onclick=function(ev){var b=ev.target.closest('.d.has');if(!b)return;var t=document.getElementById(b.dataset.go);if(t){t.scrollIntoView({behavior:'smooth',block:'start'});slideTo(t,true)}};
+g.onclick=function(ev){var b=ev.target.closest('.d.has');if(!b)return;var k=b.dataset.day,t=[].filter.call(rl.querySelectorAll('.ev'),function(c){return c.dataset.s<=k&&k<=c.dataset.e})[0];if(t){t.scrollIntoView({behavior:'smooth',block:'start'});slideTo(t,true)}};
 var nl=document.getElementById('nowLine');if(nl){nl.innerHTML='';nl.hidden=true;if(nowEv.length){var na=document.createElement('a');na.href='#today';na.textContent='きょう：'+nowEv[0].title+(nowEv.length>1?' ほか'+(nowEv.length-1)+'件':'')+' ↓';nl.appendChild(na);nl.hidden=false}}
 }
 window.ozRenderEvents=ozEv;
@@ -394,4 +396,4 @@ bg.addEventListener('click',function(){set(mn.hidden);});
 mn.addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!mn.hidden){set(false);bg.focus();}});})();
 </script>
-<script src="../assets/ozu-company.js?v=20261216" defer></script></body></html>
+<script src="../assets/ozu-company.js?v=20261221" defer></script></body></html>
