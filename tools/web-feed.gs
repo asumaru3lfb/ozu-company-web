@@ -43,7 +43,7 @@ function doGet(e) {
     bk_saveSnap_(v, out);
   }
   out.updated = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm');
-  out.v = 13; /* コードの版。サイト側の確認用 */
+  out.v = 14; /* コードの版。サイト側の確認用 */
   if (IMG_ERR_.length) out.warn = IMG_ERR_;
   return json_(out);
 }
@@ -68,7 +68,7 @@ var REQ_ = {
   },
   '泊まる・歩く・体験する': function () { return ['名前', '説明']; },
   '季節の見どころ': function () { return ['始めの月', '見どころの名前', '説明']; },
-  'まちびと': function () { return ['ID', '分類', '肩書き・店名', 'くわしい話（段落は空行で区切る）']; }
+  'まちびと': function () { return ['分類', '肩書き・店名', 'くわしい話（段落は空行で区切る）']; }
 };
 /* 掲載先：「掲載先（ディスカバー大洲）」「掲載先（関わり方ガイド）」の列に丸（○）。両方に丸なら両方に出す */
 function maru_(v) { return v === true || /^[○◯〇●ｏoO✓✔]$|^TRUE$/i.test(txt_(v)); }
@@ -217,5 +217,7 @@ function machibito_() {
     };
   });
   people.sort(function (a, b) { return a.order - b.order; });
+  /* ID は必須ではない。空の行は自動で番号をつける（話のシートを開くのに使う） */
+  people.forEach(function (p, i) { if (!p.id) p.id = 'mb' + (i + 1); });
   return { people: people };
 }

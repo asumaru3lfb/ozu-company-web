@@ -155,12 +155,26 @@ function eventsFeed(){
 function machibitoFeed(){
   var url=feedUrl('machibito')||'people.json';/* WEB_FEED_URL が空のあいだは、書き出した machibito/people.json を読む */
   if(!/\/machibito\//.test(location.pathname))return;
-  getFeed(url,function(data){
-    var ps=(data&&data.people)||[];if(!ps.length)return;
-    var AL={'まちを動かす人':'地域を動かす人','大洲で新しく始めた人':'地域を動かす人','行事を受け継ぐ人':'行事・文化を受け継ぐ人'};
-    ps.forEach(function(p){if(AL[p.section])p.section=AL[p.section];if(!p.closed)p.closed=[]});
-    renderMachibito(ps);
-  });
+  /* 古い内容（ページに書いてある内容・前回の内容）を一瞬出さないよう、最新を待ってから出す。
+     2.5秒たっても届かないときは前回の内容、それもなければページの元の内容を出す */
+  var de=document.documentElement,show=function(){de.classList.remove('mb-wait')};
+  var key='ocfeed:'+url,cache=null,done=false,last='';
+  try{cache=JSON.parse(localStorage.getItem(key)||'null')}catch(e){cache=null}
+  var use=function(data){
+    var ps=(data&&data.people)||[];
+    if(ps.length){var sig=JSON.stringify(ps);if(sig!==last){last=sig;
+      var AL={'まちを動かす人':'地域を動かす人','大洲で新しく始めた人':'地域を動かす人','行事を受け継ぐ人':'行事・文化を受け継ぐ人'};
+      ps.forEach(function(p,i){if(AL[p.section])p.section=AL[p.section];if(!p.closed)p.closed=[];if(!p.id)p.id='mb'+(i+1)});
+      renderMachibito(ps)}}
+    show();
+  };
+  var fallback=function(){if(done)return;done=true;clearTimeout(t);if(cache)use(cache);else show()};
+  var t=setTimeout(fallback,2500);
+  fetch(url,{cache:'no-store'}).then(function(r){return r.text()}).then(function(tx){
+    var d=JSON.parse(tx);if(!d||d.error||!(d.people||[]).length)return fallback();
+    try{localStorage.setItem(key,tx)}catch(e){}
+    done=true;clearTimeout(t);use(d);
+  }).catch(fallback);
 }
 function renderMachibito(ps){
   ps=ps.filter(function(p){return !/OZU STORIES/.test(p.role+p.name)});/* OZU STORIES の案内は出さない */
